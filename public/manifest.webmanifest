@@ -1,0 +1,11 @@
+{
+  "name": "JetGlow Orbit Condition Maintenance",
+  "short_name": "JetGlow Orbit",
+  "description": "Mobile-friendly aircraft condition documentation and reporting for JetGlow field teams.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffbc00",
+  "orientation": "portrait-primary",
+  "icons": []
+}

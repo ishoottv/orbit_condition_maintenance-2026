@@ -1,0 +1,344 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  ADMIN
+  TECHNICIAN
+  CLIENT_VIEWER
+  PENDING_APPROVAL
+}
+
+enum ProgramType {
+  NONE
+  ORBIT
+  MAINTAIN
+  RESET
+  ARMOR
+  CLARITY
+}
+
+enum ClientRelationshipType {
+  ACTIVE_NON_PROGRAM
+  PROGRAM_ENROLLED
+  PROSPECT
+  INACTIVE
+  ARCHIVED
+}
+
+enum UsageProfile {
+  LOW_USE
+  STANDARD
+  HIGH_USE
+  CHARTER
+  FLIGHT_DEPARTMENT
+  EMS
+  UTILITY
+  OUTDOOR_STORED
+}
+
+enum HangarStatus {
+  HANGARED
+  OUTDOOR
+  MIXED
+  UNKNOWN
+}
+
+enum ServiceVisitType {
+  INDIVIDUAL_SERVICE
+  PROGRAM_VISIT
+  FOLLOW_UP_SERVICE
+  INSPECTION_ONLY
+  WARRANTY_OR_TOUCHUP
+}
+
+enum ServiceCategory {
+  EXTERIOR_WASH
+  INTERIOR_REFRESH
+  FULL_INTERIOR_DETAIL
+  FULL_EXTERIOR_DETAIL
+  PAINT_DECONTAMINATION
+  PAINT_CORRECTION
+  CERAMIC_COATING
+  BRIGHTWORK_POLISHING
+  WINDOW_CLEANING
+  WINDOW_RESTORATION
+  GEAR_WELL_CLEANING
+  DEICE_BOOT_CARE
+  PRE_SALE_DETAIL
+  POST_TRIP_CLEANUP
+  AIRSHOW_DISPLAY_PREP
+  CONDITION_INSPECTION_ONLY
+  CUSTOM
+}
+
+enum JobStatus {
+  DRAFT
+  PENDING_CLIENT_APPROVAL
+  CHANGE_REQUESTED
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  REPORT_SENT
+  CANCELED
+}
+
+enum EmailStatus {
+  NOT_SENT
+  SENT
+  FAILED
+}
+
+enum PhotoStage {
+  BEFORE
+  DURING
+  AFTER
+  CONCERN
+}
+
+enum RecommendationPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum RecommendationStatus {
+  OPEN
+  APPROVED
+  DECLINED
+  COMPLETED
+}
+
+model User {
+  id             String         @id @default(cuid())
+  supabaseUserId String?        @unique
+  name           String
+  email          String         @unique
+  role           UserRole       @default(PENDING_APPROVAL)
+  clientId       String?
+  client         Client?        @relation(fields: [clientId], references: [id])
+  serviceVisits  ServiceVisit[] @relation("TechnicianVisits")
+  uploadedPhotos Photo[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+}
+
+model Client {
+  id                  String         @id @default(cuid())
+  companyName         String
+  contactName         String
+  email               String
+  phone               String?
+  billingAddress      String?
+  notes               String?
+  jobberClientId      String?        // Phase 2 Jobber integration placeholder.
+  aircraft            Aircraft[]
+  serviceVisits       ServiceVisit[]
+  users               User[]
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+}
+
+model Aircraft {
+  id                         String           @id @default(cuid())
+  clientId                   String
+  client                     Client           @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  tailNumber                 String           @unique
+  aircraftType               String?          @map("aircraft_type")
+  manufacturer               String?
+  make                       String
+  model                      String
+  year                       Int?
+  serialNumber               String?
+  baseAirport                String?
+  hangarLocationNotes        String?
+  programType                ProgramType      @default(NONE)
+  clientRelationshipType     ClientRelationshipType @default(ACTIVE_NON_PROGRAM)
+  usageProfile               UsageProfile     @default(STANDARD)
+  hangarStatus               HangarStatus     @default(UNKNOWN)
+  ceramicCoatingStatus       String?
+  lastServiceDate            DateTime?
+  nextRecommendedServiceDate DateTime?
+  recommendedServiceIntervalDays Int?
+  recommendedServiceType     String?
+  recommendationOverride     Boolean          @default(false)
+  notes                      String?
+  aircraftImageUrl           String?
+  aircraftImagePath          String?
+  aircraftImageUploadedAt    DateTime?
+  jobberClientId             String?          // Phase 2 Jobber integration placeholder.
+  serviceVisits              ServiceVisit[]
+  conditionScores            ConditionScore[]
+  photos                     Photo[]
+  recommendations            Recommendation[]
+  createdAt                  DateTime         @default(now())
+  updatedAt                  DateTime         @updatedAt
+}
+
+model AircraftModel {
+  id           String   @id @default(cuid())
+  manufacturer String
+  model        String
+  aircraftType String   @map("aircraft_type")
+  sourceUrl    String?  @map("source_url")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@unique([aircraftType, manufacturer, model])
+  @@index([aircraftType, manufacturer])
+  @@map("aircraft_models")
+}
+
+model ServiceVisit {
+  id                         String           @id @default(cuid())
+  aircraftId                 String
+  aircraft                   Aircraft         @relation(fields: [aircraftId], references: [id], onDelete: Cascade)
+  clientId                   String
+  client                     Client           @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  date                       DateTime
+  serviceLocation            String
+  technicianId               String?
+  technician                 User?            @relation("TechnicianVisits", fields: [technicianId], references: [id])
+  serviceTypes               String[]
+  serviceVisitType           ServiceVisitType @default(INDIVIDUAL_SERVICE)
+  serviceCategory            ServiceCategory  @default(CUSTOM)
+  status                     JobStatus        @default(SCHEDULED)
+  scheduledStartTime         DateTime?
+  scheduledEndTime           DateTime?
+  scheduledConfirmationEmailStatus EmailStatus @default(NOT_SENT)
+  scheduledConfirmationEmailSentAt DateTime?
+  approvedByUserId           String?
+  approvedAt                 DateTime?
+  requestedChangeByUserId    String?
+  requestedChangeAt          DateTime?
+  requestedChangeMessage     String?
+  resubmittedForApprovalAt   DateTime?
+  approvalAlertSentAt        DateTime?
+  approvalAlertEmailStatus   EmailStatus      @default(NOT_SENT)
+  approvalAlertError         String?
+  adminOverrideStartedAt     DateTime?
+  adminOverrideReason        String?
+  actualStartedAt            DateTime?
+  canceledAt                 DateTime?
+  canceledByUserId           String?
+  cancellationReason         String?
+  archivedAt                 DateTime?
+  archivedByUserId           String?
+  deletedAt                  DateTime?
+  deletedByUserId            String?
+  deletionReason             String?
+  weatherEnvironmentNotes    String?
+  technicianNotes            String?
+  clientFacingSummary        String?
+  internalNotes              String?
+  nextRecommendedServiceDate DateTime?
+  jobberJobId                String?          // Phase 2 Jobber integration placeholder.
+  jobberQuoteId              String?          // Phase 2 Jobber integration placeholder.
+  jobberInvoiceId            String?          // Phase 2 Jobber integration placeholder.
+  conditionScores            ConditionScore[]
+  photos                     Photo[]
+  recommendations            Recommendation[]
+  reports                    Report[]
+  calendarEvent              CalendarEvent?
+  createdAt                  DateTime         @default(now())
+  updatedAt                  DateTime         @updatedAt
+}
+
+model CalendarEvent {
+  id             String       @id @default(cuid())
+  serviceVisitId String       @unique
+  serviceVisit   ServiceVisit @relation(fields: [serviceVisitId], references: [id], onDelete: Cascade)
+  aircraftId     String
+  clientId       String
+  title          String
+  startTime      DateTime
+  endTime        DateTime?
+  location       String
+  description    String
+  status         String       @default("SCHEDULED")
+  approvalStatus String       @default("PENDING_CLIENT_APPROVAL")
+  confirmedAt    DateTime?
+  clientApprovedAt DateTime?
+  clientApprovalRequired Boolean @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model ConditionScore {
+  id                String       @id @default(cuid())
+  serviceVisitId    String
+  serviceVisit      ServiceVisit @relation(fields: [serviceVisitId], references: [id], onDelete: Cascade)
+  aircraftId        String
+  aircraft          Aircraft     @relation(fields: [aircraftId], references: [id], onDelete: Cascade)
+  category          String
+  score             Int
+  notApplicable     Boolean      @default(false)
+  technicianNotes   String?
+  recommendedAction String?
+  clientVisible     Boolean      @default(true)
+  photos            Photo[]
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  @@unique([serviceVisitId, category])
+}
+
+model Photo {
+  id             String       @id @default(cuid())
+  serviceVisitId String
+  serviceVisit   ServiceVisit @relation(fields: [serviceVisitId], references: [id], onDelete: Cascade)
+  conditionScoreId String?
+  conditionScore   ConditionScore? @relation(fields: [conditionScoreId], references: [id], onDelete: SetNull)
+  aircraftId     String
+  aircraft       Aircraft     @relation(fields: [aircraftId], references: [id], onDelete: Cascade)
+  category       String
+  stage          PhotoStage
+  caption        String?
+  clientVisible  Boolean      @default(true)
+  storageBucket  String
+  storagePath    String
+  publicUrl      String?
+  uploadedById   String?
+  uploadedBy     User?        @relation(fields: [uploadedById], references: [id])
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Recommendation {
+  id                     String                  @id @default(cuid())
+  aircraftId             String
+  aircraft               Aircraft                @relation(fields: [aircraftId], references: [id], onDelete: Cascade)
+  serviceVisitId         String?
+  serviceVisit           ServiceVisit?           @relation(fields: [serviceVisitId], references: [id], onDelete: SetNull)
+  title                  String
+  description            String
+  internalNotes          String?
+  priority               RecommendationPriority  @default(MEDIUM)
+  recommendedServiceType String?
+  dueDate                DateTime?
+  status                 RecommendationStatus    @default(OPEN)
+  clientVisible          Boolean                 @default(true)
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+}
+
+model Report {
+  id             String       @id @default(cuid())
+  serviceVisitId String
+  serviceVisit   ServiceVisit @relation(fields: [serviceVisitId], references: [id], onDelete: Cascade)
+  title          String       @default("JetGlow Aircraft Condition Maintenance Report")
+  storageBucket  String?
+  storagePath    String?
+  pdfUrl         String?
+  generatedById  String?
+  sentAt         DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}

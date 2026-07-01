@@ -1,0 +1,707 @@
+manufacturer,model,aircraft_type,source_url
+Airbus,ACH130,Helicopter,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,ACH145,Helicopter,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,ACH160,Helicopter,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,AS355N,Helicopter,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,AS365N2,Helicopter,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,AS365N3+,Helicopter,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,H125,Helicopter,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,H130,Helicopter,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,H130T2,Helicopter,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,H135,Helicopter,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,H135T3,Helicopter,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,H145,Helicopter,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,H145D2,Helicopter,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,H145D3,Helicopter,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,H155,Helicopter,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,H155B1,Helicopter,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,H160,Helicopter,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,H225,Helicopter,https://www.controller.com/listings/for-sale/airbus/aircraft
+Bell,206A,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,206B,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,206B II,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,206B II/III,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,206B III,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,206L,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,206L-1,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,206L-3,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,206L-4,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,212,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,222B,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,230,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,407,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,407GX,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,407GXI,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,407GXP,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,412EP,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,412SP,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,427,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,429,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,429WLG,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,430,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,47G-2,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,47G-2A1,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,47G-3B-1,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,505 Jet Ranger X,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Bell,UH-1H,Helicopter,https://www.controller.com/listings/for-sale/bell/aircraft
+Enstrom,280,Helicopter,https://www.controller.com/listings/for-sale/enstrom/aircraft
+Enstrom,280C,Helicopter,https://www.controller.com/listings/for-sale/enstrom/aircraft
+Enstrom,280FX,Helicopter,https://www.controller.com/listings/for-sale/enstrom/aircraft
+Enstrom,480,Helicopter,https://www.controller.com/listings/for-sale/enstrom/aircraft
+Enstrom,480B,Helicopter,https://www.controller.com/listings/for-sale/enstrom/aircraft
+Enstrom,F28,Helicopter,https://www.controller.com/listings/for-sale/enstrom/aircraft
+Enstrom,F28A,Helicopter,https://www.controller.com/listings/for-sale/enstrom/aircraft
+Enstrom,F28F,Helicopter,https://www.controller.com/listings/for-sale/enstrom/aircraft
+Eurocopter,AS350,Helicopter,https://www.controller.com/listings/for-sale/eurocopter/aircraft
+Eurocopter,AS350B2,Helicopter,https://www.controller.com/listings/for-sale/eurocopter/aircraft
+Eurocopter,AS350B3,Helicopter,https://www.controller.com/listings/for-sale/eurocopter/aircraft
+Eurocopter,AS350B3E,Helicopter,https://www.controller.com/listings/for-sale/eurocopter/aircraft
+Eurocopter,AS355,Helicopter,https://www.controller.com/listings/for-sale/eurocopter/aircraft
+Eurocopter,BK117,Helicopter,https://www.controller.com/listings/for-sale/eurocopter/aircraft
+Eurocopter,EC120,Helicopter,https://www.controller.com/listings/for-sale/eurocopter/aircraft
+Eurocopter,EC120B,Helicopter,https://www.controller.com/listings/for-sale/eurocopter/aircraft
+Eurocopter,EC130,Helicopter,https://www.controller.com/listings/for-sale/eurocopter/aircraft
+Eurocopter,EC130B4,Helicopter,https://www.controller.com/listings/for-sale/eurocopter/aircraft
+Eurocopter,EC130T2,Helicopter,https://www.controller.com/listings/for-sale/eurocopter/aircraft
+Eurocopter,EC135,Helicopter,https://www.controller.com/listings/for-sale/eurocopter/aircraft
+Eurocopter,EC135P2,Helicopter,https://www.controller.com/listings/for-sale/eurocopter/aircraft
+Eurocopter,EC135T2,Helicopter,https://www.controller.com/listings/for-sale/eurocopter/aircraft
+Eurocopter,EC145,Helicopter,https://www.controller.com/listings/for-sale/eurocopter/aircraft
+Eurocopter,EC155,Helicopter,https://www.controller.com/listings/for-sale/eurocopter/aircraft
+Hughes,269,Helicopter,https://www.controller.com/listings/for-sale/hughes/aircraft
+Hughes,300,Helicopter,https://www.controller.com/listings/for-sale/hughes/aircraft
+Hughes,369,Helicopter,https://www.controller.com/listings/for-sale/hughes/aircraft
+Hughes,500,Helicopter,https://www.controller.com/listings/for-sale/hughes/aircraft
+Hughes,500C,Helicopter,https://www.controller.com/listings/for-sale/hughes/aircraft
+Hughes,500D,Helicopter,https://www.controller.com/listings/for-sale/hughes/aircraft
+Hughes,500E,Helicopter,https://www.controller.com/listings/for-sale/hughes/aircraft
+Leonardo,AW109 Trekker,Helicopter,https://www.controller.com/listings/for-sale/leonardo/aircraft
+Leonardo,AW109SP GrandNew,Helicopter,https://www.controller.com/listings/for-sale/leonardo/aircraft
+Leonardo,AW119 Koala,Helicopter,https://www.controller.com/listings/for-sale/leonardo/aircraft
+Leonardo,AW139,Helicopter,https://www.controller.com/listings/for-sale/leonardo/aircraft
+Leonardo,AW169,Helicopter,https://www.controller.com/listings/for-sale/leonardo/aircraft
+MD Helicopters,MD 500,Helicopter,https://www.controller.com/listings/for-sale/md-helicopters/aircraft
+MD Helicopters,MD 500C,Helicopter,https://www.controller.com/listings/for-sale/md-helicopters/aircraft
+MD Helicopters,MD 500D,Helicopter,https://www.controller.com/listings/for-sale/md-helicopters/aircraft
+MD Helicopters,MD 500E,Helicopter,https://www.controller.com/listings/for-sale/md-helicopters/aircraft
+MD Helicopters,MD 520N,Helicopter,https://www.controller.com/listings/for-sale/md-helicopters/aircraft
+MD Helicopters,MD 530F,Helicopter,https://www.controller.com/listings/for-sale/md-helicopters/aircraft
+MD Helicopters,MD 600N,Helicopter,https://www.controller.com/listings/for-sale/md-helicopters/aircraft
+MD Helicopters,MD 900,Helicopter,https://www.controller.com/listings/for-sale/md-helicopters/aircraft
+MD Helicopters,MD 902,Helicopter,https://www.controller.com/listings/for-sale/md-helicopters/aircraft
+Robinson,R22,Helicopter,https://www.controller.com/listings/for-sale/robinson/aircraft
+Robinson,R22 Beta,Helicopter,https://www.controller.com/listings/for-sale/robinson/aircraft
+Robinson,R22 Beta II,Helicopter,https://www.controller.com/listings/for-sale/robinson/aircraft
+Robinson,R44 Astro,Helicopter,https://www.controller.com/listings/for-sale/robinson/aircraft
+Robinson,R44 Cadet,Helicopter,https://www.controller.com/listings/for-sale/robinson/aircraft
+Robinson,R44 Clipper I,Helicopter,https://www.controller.com/listings/for-sale/robinson/aircraft
+Robinson,R44 Clipper II,Helicopter,https://www.controller.com/listings/for-sale/robinson/aircraft
+Robinson,R44 Newscopter,Helicopter,https://www.controller.com/listings/for-sale/robinson/aircraft
+Robinson,R44 Raven I,Helicopter,https://www.controller.com/listings/for-sale/robinson/aircraft
+Robinson,R44 Raven II,Helicopter,https://www.controller.com/listings/for-sale/robinson/aircraft
+Robinson,R66,Helicopter,https://www.controller.com/listings/for-sale/robinson/aircraft
+Robinson,R66 NxG,Helicopter,https://www.controller.com/listings/for-sale/robinson/aircraft
+Robinson,R66 Turbine Marine,Helicopter,https://www.controller.com/listings/for-sale/robinson/aircraft
+Robinson,R88,Helicopter,https://www.controller.com/listings/for-sale/robinson/aircraft
+Schweizer,269,Helicopter,https://www.controller.com/listings/for-sale/schweizer/aircraft
+Schweizer,300,Helicopter,https://www.controller.com/listings/for-sale/schweizer/aircraft
+Schweizer,300C,Helicopter,https://www.controller.com/listings/for-sale/schweizer/aircraft
+Schweizer,333,Helicopter,https://www.controller.com/listings/for-sale/schweizer/aircraft
+Schweizer,S-300,Helicopter,https://www.controller.com/listings/for-sale/schweizer/aircraft
+Schweizer,S-333,Helicopter,https://www.controller.com/listings/for-sale/schweizer/aircraft
+Sikorsky,S-70,Helicopter,https://www.controller.com/listings/for-sale/sikorsky/aircraft
+Sikorsky,S-76,Helicopter,https://www.controller.com/listings/for-sale/sikorsky/aircraft
+Sikorsky,S-76A,Helicopter,https://www.controller.com/listings/for-sale/sikorsky/aircraft
+Sikorsky,S-76B,Helicopter,https://www.controller.com/listings/for-sale/sikorsky/aircraft
+Sikorsky,S-76C,Helicopter,https://www.controller.com/listings/for-sale/sikorsky/aircraft
+Sikorsky,S-76C+,Helicopter,https://www.controller.com/listings/for-sale/sikorsky/aircraft
+Sikorsky,S-76D,Helicopter,https://www.controller.com/listings/for-sale/sikorsky/aircraft
+Sikorsky,S-92,Helicopter,https://www.controller.com/listings/for-sale/sikorsky/aircraft
+Sikorsky,UH-60,Helicopter,https://www.controller.com/listings/for-sale/sikorsky/aircraft
+Airbus,A318,Jet,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,A319,Jet,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,A320,Jet,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,A320NEO,Jet,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,A330,Jet,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,A340,Jet,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,A350,Jet,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,ACJ220,Jet,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,ACJ318,Jet,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,ACJ319,Jet,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,ACJ320,Jet,https://www.controller.com/listings/for-sale/airbus/aircraft
+Airbus,ACJ321,Jet,https://www.controller.com/listings/for-sale/airbus/aircraft
+Beechcraft,Beechjet 400,Jet,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,Beechjet 400A,Jet,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,Premier I,Jet,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,Premier IA,Jet,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Bombardier,CRJ-200,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,CRJ-900,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Challenger 300,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Challenger 350,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Challenger 600,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Challenger 601-1A,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Challenger 601-3A,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Challenger 601-3A/ER,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Challenger 601-3R,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Challenger 604,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Challenger 605,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Challenger 650,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Challenger 850,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Global 5000,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Global 6000,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Global 6500,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Global 7500,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Global 8000,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Global Express,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Global Express XRS,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Learjet 31,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Learjet 31A,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Learjet 35,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Learjet 35A,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Learjet 36,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Learjet 45,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Learjet 45XR,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Learjet 55,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Learjet 60,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Learjet 60XR,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Learjet 70,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Bombardier,Learjet 75,Jet,https://www.controller.com/listings/for-sale/bombardier/aircraft
+Cessna,A-37B,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation 500,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation 500 SP,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation Ascend,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation Bravo,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation CJ1,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation CJ1+,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation CJ2,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation CJ2+,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation CJ3,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation CJ3+,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation CJ4,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation CJ4 Gen 2,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation Encore,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation Encore+,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation Excel,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation II,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation III,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation IISP,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation ISP,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation Jet,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation Latitude,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation Longitude,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation M2,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation M2 Gen 2,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation Mustang,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation SII,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation Sovereign,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation Sovereign+,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation V,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation V Ultra,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation VI,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation VII,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation X,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation X+,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation XLS,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation XLS Gen 2,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Citation XLS+,Jet,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cirrus,Vision SF50,Jet,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,Vision SF50-G2,Jet,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,Vision SF50-G2+,Jet,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,Vision SF50-G3,Jet,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Dassault,Falcon 10,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 100,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 2000,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 2000EX,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 2000EX EASy,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 2000EX EASy II,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 2000LX,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 2000LXS,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 2000S,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 20F-5,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 50,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 50EX,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 7X,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 7X EASy II,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 8X,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 900B,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 900C,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 900DX,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 900EX,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 900EX EASy,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 900EX EASy II,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Dassault,Falcon 900LX,Jet,https://www.controller.com/listings/for-sale/dassault/aircraft
+Eclipse,Eclipse 500,Jet,https://www.controller.com/listings/for-sale/eclipse/aircraft
+Eclipse,Eclipse 550,Jet,https://www.controller.com/listings/for-sale/eclipse/aircraft
+Embraer,EMB-190,Jet,https://www.controller.com/listings/for-sale/embraer/aircraft
+Embraer,Legacy 450,Jet,https://www.controller.com/listings/for-sale/embraer/aircraft
+Embraer,Legacy 500,Jet,https://www.controller.com/listings/for-sale/embraer/aircraft
+Embraer,Legacy 600,Jet,https://www.controller.com/listings/for-sale/embraer/aircraft
+Embraer,Legacy 650,Jet,https://www.controller.com/listings/for-sale/embraer/aircraft
+Embraer,Phenom 100,Jet,https://www.controller.com/listings/for-sale/embraer/aircraft
+Embraer,Phenom 100E,Jet,https://www.controller.com/listings/for-sale/embraer/aircraft
+Embraer,Phenom 100EV,Jet,https://www.controller.com/listings/for-sale/embraer/aircraft
+Embraer,Phenom 300,Jet,https://www.controller.com/listings/for-sale/embraer/aircraft
+Embraer,Phenom 300E,Jet,https://www.controller.com/listings/for-sale/embraer/aircraft
+Embraer,Praetor 500,Jet,https://www.controller.com/listings/for-sale/embraer/aircraft
+Embraer,Praetor 600,Jet,https://www.controller.com/listings/for-sale/embraer/aircraft
+Gulfstream,G100,Jet,https://www.controller.com/listings/for-sale/gulfstream/aircraft
+Gulfstream,G150,Jet,https://www.controller.com/listings/for-sale/gulfstream/aircraft
+Gulfstream,G200,Jet,https://www.controller.com/listings/for-sale/gulfstream/aircraft
+Gulfstream,G280,Jet,https://www.controller.com/listings/for-sale/gulfstream/aircraft
+Gulfstream,G300,Jet,https://www.controller.com/listings/for-sale/gulfstream/aircraft
+Gulfstream,G450,Jet,https://www.controller.com/listings/for-sale/gulfstream/aircraft
+Gulfstream,G500,Jet,https://www.controller.com/listings/for-sale/gulfstream/aircraft
+Gulfstream,G550,Jet,https://www.controller.com/listings/for-sale/gulfstream/aircraft
+Gulfstream,G600,Jet,https://www.controller.com/listings/for-sale/gulfstream/aircraft
+Gulfstream,G650,Jet,https://www.controller.com/listings/for-sale/gulfstream/aircraft
+Gulfstream,G650ER,Jet,https://www.controller.com/listings/for-sale/gulfstream/aircraft
+Gulfstream,GIII,Jet,https://www.controller.com/listings/for-sale/gulfstream/aircraft
+Gulfstream,GIV,Jet,https://www.controller.com/listings/for-sale/gulfstream/aircraft
+Gulfstream,GIVSP,Jet,https://www.controller.com/listings/for-sale/gulfstream/aircraft
+Gulfstream,GV,Jet,https://www.controller.com/listings/for-sale/gulfstream/aircraft
+Hawker,1000,Jet,https://www.controller.com/listings/for-sale/hawker/aircraft
+Hawker,4000,Jet,https://www.controller.com/listings/for-sale/hawker/aircraft
+Hawker,400XP,Jet,https://www.controller.com/listings/for-sale/hawker/aircraft
+Hawker,700A,Jet,https://www.controller.com/listings/for-sale/hawker/aircraft
+Hawker,750,Jet,https://www.controller.com/listings/for-sale/hawker/aircraft
+Hawker,800,Jet,https://www.controller.com/listings/for-sale/hawker/aircraft
+Hawker,800A,Jet,https://www.controller.com/listings/for-sale/hawker/aircraft
+Hawker,800XP,Jet,https://www.controller.com/listings/for-sale/hawker/aircraft
+Hawker,850XP,Jet,https://www.controller.com/listings/for-sale/hawker/aircraft
+Hawker,900XP,Jet,https://www.controller.com/listings/for-sale/hawker/aircraft
+Honda,HondaJet,Jet,https://www.controller.com/listings/for-sale/honda/aircraft
+Honda,HondaJet Elite,Jet,https://www.controller.com/listings/for-sale/honda/aircraft
+Honda,HondaJet Elite II,Jet,https://www.controller.com/listings/for-sale/honda/aircraft
+Learjet,23,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Learjet,24,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Learjet,25,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Learjet,28,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Learjet,31,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Learjet,31A,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Learjet,35,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Learjet,35A,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Learjet,36,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Learjet,36A,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Learjet,45,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Learjet,45XR,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Learjet,55,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Learjet,55B,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Learjet,55C,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Learjet,60,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Learjet,60XR,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Learjet,70,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Learjet,75,Jet,https://www.controller.com/listings/for-sale/learjet/aircraft
+Pilatus,PC-24,Jet,https://www.controller.com/listings/for-sale/pilatus/aircraft
+American Champion,7ECA Citabria,Single Engine,https://www.controller.com/listings/for-sale/american-champion/aircraft
+American Champion,7GCAA Citabria,Single Engine,https://www.controller.com/listings/for-sale/american-champion/aircraft
+American Champion,7GCBC Citabria,Single Engine,https://www.controller.com/listings/for-sale/american-champion/aircraft
+American Champion,8GCBC Scout,Single Engine,https://www.controller.com/listings/for-sale/american-champion/aircraft
+American Champion,8KCAB Decathlon,Single Engine,https://www.controller.com/listings/for-sale/american-champion/aircraft
+American Champion,Super Decathlon,Single Engine,https://www.controller.com/listings/for-sale/american-champion/aircraft
+Aviat,Husky A-1,Single Engine,https://www.controller.com/listings/for-sale/aviat/aircraft
+Aviat,Husky A-1A,Single Engine,https://www.controller.com/listings/for-sale/aviat/aircraft
+Aviat,Husky A-1B,Single Engine,https://www.controller.com/listings/for-sale/aviat/aircraft
+Aviat,Husky A-1C,Single Engine,https://www.controller.com/listings/for-sale/aviat/aircraft
+Aviat,Pitts S-1,Single Engine,https://www.controller.com/listings/for-sale/aviat/aircraft
+Aviat,Pitts S-2,Single Engine,https://www.controller.com/listings/for-sale/aviat/aircraft
+Aviat,Pitts S-2A,Single Engine,https://www.controller.com/listings/for-sale/aviat/aircraft
+Aviat,Pitts S-2B,Single Engine,https://www.controller.com/listings/for-sale/aviat/aircraft
+Aviat,Pitts S-2C,Single Engine,https://www.controller.com/listings/for-sale/aviat/aircraft
+Beechcraft,17 Staggerwing,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,35 Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,36 Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,A36 Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,A36TC Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,B35 Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,B36TC Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,D35 Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,E35 Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,F33A Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,G35 Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,G36 Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,H35 Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,J35 Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,K35 Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,M35 Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,N35 Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,P35 Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,S35 Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,V35 Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,V35A Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,V35B Bonanza,Single Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Cessna,140,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,150,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,152,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,170,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,170A,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,170B,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,172 Skyhawk,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,172/180 Conversion,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,172L Skyhawk,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,172M Skyhawk,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,172N Skyhawk,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,172P Skyhawk,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,172R Skyhawk,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,172RG Cutlass,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,172S Skyhawk SP,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,177,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,177RG,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,180,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,182 Skylane,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,182N Skylane,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,182P Skylane,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,182Q Skylane,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,182R Skylane,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,182S Skylane,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,182T Skylane,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,185,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,195,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,205,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,206H Stationair,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,207,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,210,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,210L,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,210M,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,210N,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,350,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,400,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,A185E,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,A185F,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,C-165,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,FR150,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,FR172G,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,FR172M,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,FR172N,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,P206 Super Skylane,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,P210N,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,P210R,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,R172 Hawk XP,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,R172 Hawk XP II,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,R172K II,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,R182RG Skylane,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,TTx,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Turbo 182T Skylane,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Turbo 206H Stationair,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Turbo 206H Stationair HD,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Turbo 207,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Turbo 210,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Turbo 210K,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Turbo 210L,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Turbo 210M,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Turbo 210N,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Turbo 210R,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Turbo R182RG Skylane,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Turbo U206F Stationair,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Turbo U206G Stationair,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,U206 Stationair,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,U206 Super Skywagon,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,U206F Stationair,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,U206G Stationair,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,U206G Stationair II,Single Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cirrus,SR20,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR20-G2,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR20-G3,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR20-G6,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR20-G7,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR20-G7+,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR22,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR22 Turbo,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR22-G2,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR22-G2 Turbo,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR22-G3,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR22-G3 Turbo,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR22-G5,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR22-G5 Turbo,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR22-G6,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR22-G6 Turbo,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR22-G7,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR22-G7 Turbo,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR22-G7+,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Cirrus,SR22-G7+ Turbo,Single Engine,https://www.controller.com/listings/for-sale/cirrus/aircraft
+Diamond,DA20,Single Engine,https://www.controller.com/listings/for-sale/diamond/aircraft
+Diamond,DA40,Single Engine,https://www.controller.com/listings/for-sale/diamond/aircraft
+Diamond,DA50,Single Engine,https://www.controller.com/listings/for-sale/diamond/aircraft
+Extra Aircraft,Extra 200,Single Engine,https://www.controller.com/listings/for-sale/extra-aircraft/aircraft
+Extra Aircraft,Extra 300,Single Engine,https://www.controller.com/listings/for-sale/extra-aircraft/aircraft
+Extra Aircraft,Extra 300L,Single Engine,https://www.controller.com/listings/for-sale/extra-aircraft/aircraft
+Extra Aircraft,Extra 300LP,Single Engine,https://www.controller.com/listings/for-sale/extra-aircraft/aircraft
+Extra Aircraft,Extra 330LX,Single Engine,https://www.controller.com/listings/for-sale/extra-aircraft/aircraft
+Extra Aircraft,Extra 330SC,Single Engine,https://www.controller.com/listings/for-sale/extra-aircraft/aircraft
+Icon,A5,Single Engine,https://www.controller.com/listings/for-sale/icon/aircraft
+Lancair,320,Single Engine,https://www.controller.com/listings/for-sale/lancair/aircraft
+Lancair,360,Single Engine,https://www.controller.com/listings/for-sale/lancair/aircraft
+Lancair,Evolution,Single Engine,https://www.controller.com/listings/for-sale/lancair/aircraft
+Lancair,IV,Single Engine,https://www.controller.com/listings/for-sale/lancair/aircraft
+Lancair,IV-P,Single Engine,https://www.controller.com/listings/for-sale/lancair/aircraft
+Lancair,Legacy,Single Engine,https://www.controller.com/listings/for-sale/lancair/aircraft
+Maule,M-4,Single Engine,https://www.controller.com/listings/for-sale/maule/aircraft
+Maule,M-5,Single Engine,https://www.controller.com/listings/for-sale/maule/aircraft
+Maule,M-6,Single Engine,https://www.controller.com/listings/for-sale/maule/aircraft
+Maule,M-7,Single Engine,https://www.controller.com/listings/for-sale/maule/aircraft
+Maule,M-9,Single Engine,https://www.controller.com/listings/for-sale/maule/aircraft
+Maule,MX-7,Single Engine,https://www.controller.com/listings/for-sale/maule/aircraft
+Mooney,M20,Single Engine,https://www.controller.com/listings/for-sale/mooney/aircraft
+Mooney,M20C,Single Engine,https://www.controller.com/listings/for-sale/mooney/aircraft
+Mooney,M20E,Single Engine,https://www.controller.com/listings/for-sale/mooney/aircraft
+Mooney,M20F,Single Engine,https://www.controller.com/listings/for-sale/mooney/aircraft
+Mooney,M20J,Single Engine,https://www.controller.com/listings/for-sale/mooney/aircraft
+Mooney,M20K,Single Engine,https://www.controller.com/listings/for-sale/mooney/aircraft
+Mooney,M20M,Single Engine,https://www.controller.com/listings/for-sale/mooney/aircraft
+Mooney,M20R,Single Engine,https://www.controller.com/listings/for-sale/mooney/aircraft
+Mooney,M20S,Single Engine,https://www.controller.com/listings/for-sale/mooney/aircraft
+Mooney,M20TN,Single Engine,https://www.controller.com/listings/for-sale/mooney/aircraft
+Mooney,M20U,Single Engine,https://www.controller.com/listings/for-sale/mooney/aircraft
+Mooney,M20V,Single Engine,https://www.controller.com/listings/for-sale/mooney/aircraft
+Piper,Archer,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Archer II,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Archer III,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Archer LX,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Archer TX,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Arrow,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Arrow II,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Arrow III,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Arrow IV,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Challenger 180,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Charger 235,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Cherokee 140,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Cherokee 160,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Cherokee 180,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Cherokee 235,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Cherokee 6/260,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Cherokee 6/300,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Comanche 180,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Comanche 250,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Comanche 260,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Dakota,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Lance,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,M350,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Malibu,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Malibu Matrix,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Malibu Mirage,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Pathfinder 235,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Pilot 100i,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Saratoga,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Saratoga II HP,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Saratoga II TC,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Super Cub,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Tomahawk,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Turbo Arrow,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Turbo Dakota,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Turbo Lance II,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Warrior,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Warrior II,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Warrior III,Single Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Pipistrel,Alpha Trainer,Single Engine,https://www.controller.com/listings/for-sale/pipistrel/aircraft
+Pipistrel,Panthera,Single Engine,https://www.controller.com/listings/for-sale/pipistrel/aircraft
+Pipistrel,Sinus,Single Engine,https://www.controller.com/listings/for-sale/pipistrel/aircraft
+Pipistrel,Velis Electro,Single Engine,https://www.controller.com/listings/for-sale/pipistrel/aircraft
+Pipistrel,Virus,Single Engine,https://www.controller.com/listings/for-sale/pipistrel/aircraft
+Socata,TB-10,Single Engine,https://www.controller.com/listings/for-sale/socata/aircraft
+Socata,TB-20,Single Engine,https://www.controller.com/listings/for-sale/socata/aircraft
+Socata,TB-21,Single Engine,https://www.controller.com/listings/for-sale/socata/aircraft
+Socata,TB-9,Single Engine,https://www.controller.com/listings/for-sale/socata/aircraft
+Socata,TBM 700,Single Engine,https://www.controller.com/listings/for-sale/socata/aircraft
+Socata,TBM 850,Single Engine,https://www.controller.com/listings/for-sale/socata/aircraft
+Tecnam,Astore,Single Engine,https://www.controller.com/listings/for-sale/tecnam/aircraft
+Tecnam,P2002,Single Engine,https://www.controller.com/listings/for-sale/tecnam/aircraft
+Tecnam,P2006T,Single Engine,https://www.controller.com/listings/for-sale/tecnam/aircraft
+Tecnam,P2010,Single Engine,https://www.controller.com/listings/for-sale/tecnam/aircraft
+Tecnam,P2012,Single Engine,https://www.controller.com/listings/for-sale/tecnam/aircraft
+Tecnam,P92,Single Engine,https://www.controller.com/listings/for-sale/tecnam/aircraft
+Tecnam,P96,Single Engine,https://www.controller.com/listings/for-sale/tecnam/aircraft
+Vans,RV-10,Single Engine,https://www.controller.com/listings/for-sale/vans/aircraft
+Vans,RV-12,Single Engine,https://www.controller.com/listings/for-sale/vans/aircraft
+Vans,RV-14,Single Engine,https://www.controller.com/listings/for-sale/vans/aircraft
+Vans,RV-14A,Single Engine,https://www.controller.com/listings/for-sale/vans/aircraft
+Vans,RV-3,Single Engine,https://www.controller.com/listings/for-sale/vans/aircraft
+Vans,RV-4,Single Engine,https://www.controller.com/listings/for-sale/vans/aircraft
+Vans,RV-6,Single Engine,https://www.controller.com/listings/for-sale/vans/aircraft
+Vans,RV-6A,Single Engine,https://www.controller.com/listings/for-sale/vans/aircraft
+Vans,RV-7,Single Engine,https://www.controller.com/listings/for-sale/vans/aircraft
+Vans,RV-7A,Single Engine,https://www.controller.com/listings/for-sale/vans/aircraft
+Vans,RV-8,Single Engine,https://www.controller.com/listings/for-sale/vans/aircraft
+Vans,RV-8A,Single Engine,https://www.controller.com/listings/for-sale/vans/aircraft
+Vans,RV-9,Single Engine,https://www.controller.com/listings/for-sale/vans/aircraft
+Vans,RV-9A,Single Engine,https://www.controller.com/listings/for-sale/vans/aircraft
+Waco,Great Lakes 2T-1A,Single Engine,https://www.controller.com/listings/for-sale/waco/aircraft
+Waco,YMF,Single Engine,https://www.controller.com/listings/for-sale/waco/aircraft
+Waco,YMF-5,Single Engine,https://www.controller.com/listings/for-sale/waco/aircraft
+Air Tractor,AT-301,Turboprop,https://www.controller.com/listings/for-sale/air-tractor/aircraft
+Air Tractor,AT-401,Turboprop,https://www.controller.com/listings/for-sale/air-tractor/aircraft
+Air Tractor,AT-402,Turboprop,https://www.controller.com/listings/for-sale/air-tractor/aircraft
+Air Tractor,AT-402B,Turboprop,https://www.controller.com/listings/for-sale/air-tractor/aircraft
+Air Tractor,AT-502,Turboprop,https://www.controller.com/listings/for-sale/air-tractor/aircraft
+Air Tractor,AT-502B,Turboprop,https://www.controller.com/listings/for-sale/air-tractor/aircraft
+Air Tractor,AT-602,Turboprop,https://www.controller.com/listings/for-sale/air-tractor/aircraft
+Air Tractor,AT-802,Turboprop,https://www.controller.com/listings/for-sale/air-tractor/aircraft
+Air Tractor,AT-802A,Turboprop,https://www.controller.com/listings/for-sale/air-tractor/aircraft
+Beechcraft,1900D,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air 100,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air 200,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air 250,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air 260,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air 300,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air 300-LW,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air 350,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air 350ER,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air 350i,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air 360,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air 90,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air A100,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air B100,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air B200,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air B200C,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air B200GT,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air C90,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air C90A,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air C90B,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air C90GT,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air C90GTI,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air E90,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,King Air F90,Turboprop,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Cessna,208B Super Cargomaster,Turboprop,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Caravan 208,Turboprop,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Caravan 208 Amphibian,Turboprop,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Caravan 208B Grand,Turboprop,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Caravan 208B Grand EX,Turboprop,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Caravan 208B Grand EX Amphibian,Turboprop,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Conquest I,Turboprop,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,Conquest II,Turboprop,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,P210 Silver Eagle,Turboprop,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,SkyCourier,Turboprop,https://www.controller.com/listings/for-sale/cessna/aircraft
+Daher,Kodiak 100,Turboprop,https://www.controller.com/listings/for-sale/daher/aircraft
+Daher,Kodiak 900,Turboprop,https://www.controller.com/listings/for-sale/daher/aircraft
+Daher,TBM 700,Turboprop,https://www.controller.com/listings/for-sale/daher/aircraft
+Daher,TBM 850,Turboprop,https://www.controller.com/listings/for-sale/daher/aircraft
+Daher,TBM 900,Turboprop,https://www.controller.com/listings/for-sale/daher/aircraft
+Daher,TBM 910,Turboprop,https://www.controller.com/listings/for-sale/daher/aircraft
+Daher,TBM 930,Turboprop,https://www.controller.com/listings/for-sale/daher/aircraft
+Daher,TBM 940,Turboprop,https://www.controller.com/listings/for-sale/daher/aircraft
+Daher,TBM 960,Turboprop,https://www.controller.com/listings/for-sale/daher/aircraft
+De Havilland,DHC-2 Beaver,Turboprop,https://www.controller.com/listings/for-sale/dehavilland/aircraft
+De Havilland,DHC-3 Otter,Turboprop,https://www.controller.com/listings/for-sale/dehavilland/aircraft
+De Havilland,DHC-6 Twin Otter,Turboprop,https://www.controller.com/listings/for-sale/dehavilland/aircraft
+De Havilland,DHC-8,Turboprop,https://www.controller.com/listings/for-sale/dehavilland/aircraft
+De Havilland,Dash 8,Turboprop,https://www.controller.com/listings/for-sale/dehavilland/aircraft
+Epic,E1000,Turboprop,https://www.controller.com/listings/for-sale/epic/aircraft
+Epic,E1000 GX,Turboprop,https://www.controller.com/listings/for-sale/epic/aircraft
+Epic,LT,Turboprop,https://www.controller.com/listings/for-sale/epic/aircraft
+Mitsubishi,MU-2,Turboprop,https://www.controller.com/listings/for-sale/mitsubishi/aircraft
+Mitsubishi,MU-2B,Turboprop,https://www.controller.com/listings/for-sale/mitsubishi/aircraft
+Mitsubishi,MU-2B-26A,Turboprop,https://www.controller.com/listings/for-sale/mitsubishi/aircraft
+Mitsubishi,MU-2B-36A,Turboprop,https://www.controller.com/listings/for-sale/mitsubishi/aircraft
+Mitsubishi,MU-2B-40,Turboprop,https://www.controller.com/listings/for-sale/mitsubishi/aircraft
+Mitsubishi,MU-2B-60,Turboprop,https://www.controller.com/listings/for-sale/mitsubishi/aircraft
+Mitsubishi,MU-300 Diamond,Turboprop,https://www.controller.com/listings/for-sale/mitsubishi/aircraft
+Pilatus,PC-12 NG,Turboprop,https://www.controller.com/listings/for-sale/pilatus/aircraft
+Pilatus,PC-12 NGX,Turboprop,https://www.controller.com/listings/for-sale/pilatus/aircraft
+Pilatus,PC-12 Pro,Turboprop,https://www.controller.com/listings/for-sale/pilatus/aircraft
+Pilatus,PC-12/45,Turboprop,https://www.controller.com/listings/for-sale/pilatus/aircraft
+Pilatus,PC-12/47,Turboprop,https://www.controller.com/listings/for-sale/pilatus/aircraft
+Pilatus,PC-6 Porter,Turboprop,https://www.controller.com/listings/for-sale/pilatus/aircraft
+Pilatus,PC-6/B2-H4 Turbo Porter,Turboprop,https://www.controller.com/listings/for-sale/pilatus/aircraft
+Pilatus,PC-7,Turboprop,https://www.controller.com/listings/for-sale/pilatus/aircraft
+Piper,Cheyenne 400LS,Turboprop,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Cheyenne I,Turboprop,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Cheyenne II,Turboprop,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Cheyenne III,Turboprop,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Cheyenne IIIA,Turboprop,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Cheyenne IIXL,Turboprop,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,JetProp,Turboprop,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,M500,Turboprop,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,M600,Turboprop,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,M600 SLS,Turboprop,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,M700,Turboprop,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Meridian,Turboprop,https://www.controller.com/listings/for-sale/piper/aircraft
+Thrush,510G,Turboprop,https://www.controller.com/listings/for-sale/thrush/aircraft
+Thrush,510P,Turboprop,https://www.controller.com/listings/for-sale/thrush/aircraft
+Thrush,550P,Turboprop,https://www.controller.com/listings/for-sale/thrush/aircraft
+Thrush,710P,Turboprop,https://www.controller.com/listings/for-sale/thrush/aircraft
+Aero Commander,1000,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aero Commander,500,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aero Commander,500A,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aero Commander,500B,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aero Commander,500S,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aero Commander,520,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aero Commander,560,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aero Commander,560A,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aero Commander,560E,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aero Commander,680,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aero Commander,680E,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aero Commander,680F,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aero Commander,680FL,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aero Commander,690,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aero Commander,690A,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aero Commander,690B,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aero Commander,840,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aero Commander,900,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aero Commander,980,Twin Engine,https://www.controller.com/listings/for-sale/commander/aircraft
+Aerostar,600,Twin Engine,https://www.controller.com/listings/for-sale/aerostar/aircraft
+Aerostar,601,Twin Engine,https://www.controller.com/listings/for-sale/aerostar/aircraft
+Aerostar,601B,Twin Engine,https://www.controller.com/listings/for-sale/aerostar/aircraft
+Aerostar,601P,Twin Engine,https://www.controller.com/listings/for-sale/aerostar/aircraft
+Aerostar,602P,Twin Engine,https://www.controller.com/listings/for-sale/aerostar/aircraft
+Aerostar,700P,Twin Engine,https://www.controller.com/listings/for-sale/aerostar/aircraft
+Beechcraft,58 Baron,Twin Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,58P Baron,Twin Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,58TC Baron,Twin Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,A55 Baron,Twin Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,A60 Duke,Twin Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,B55 Baron,Twin Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,B60 Duke,Twin Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,Baron 55,Twin Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,Baron 58,Twin Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,Beech 18,Twin Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,C45,Twin Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,C45H,Twin Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,C55 Baron,Twin Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,D55 Baron,Twin Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,Duke 60,Twin Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,E55 Baron,Twin Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,Travel Air,Twin Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Beechcraft,Twin Bonanza,Twin Engine,https://www.controller.com/listings/for-sale/beechcraft/aircraft
+Cessna,310D,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,310F,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,310L,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,310P,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,310R,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,335,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,337,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,337G,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,337H,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,340,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,340A,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,402B,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,402C,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,414,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,414A,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,421B,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,421C,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,P337,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,T303,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,T310Q,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Cessna,T310R,Twin Engine,https://www.controller.com/listings/for-sale/cessna/aircraft
+Diamond,DA42,Twin Engine,https://www.controller.com/listings/for-sale/diamond/aircraft
+Diamond,DA62,Twin Engine,https://www.controller.com/listings/for-sale/diamond/aircraft
+Piper,Apache,Twin Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Aztec,Twin Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Mojave,Twin Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Navajo,Twin Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Navajo C,Twin Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Navajo CR,Twin Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Navajo Chieftain,Twin Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,P-Navajo,Twin Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Seminole,Twin Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Seneca,Twin Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Seneca II,Twin Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Seneca III,Twin Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Seneca IV,Twin Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Seneca V,Twin Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Turbo Aztec E,Twin Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Piper,Twin Comanche,Twin Engine,https://www.controller.com/listings/for-sale/piper/aircraft
+Tecnam,P2006T,Twin Engine,https://www.controller.com/listings/for-sale/tecnam/aircraft
+Tecnam,P2012 Traveller,Twin Engine,https://www.controller.com/listings/for-sale/tecnam/aircraft
+Vulcanair,A-Viator,Twin Engine,https://www.controller.com/listings/for-sale/vulcanair/aircraft
+Vulcanair,P68,Twin Engine,https://www.controller.com/listings/for-sale/vulcanair/aircraft
+Vulcanair,P68 Observer,Twin Engine,https://www.controller.com/listings/for-sale/vulcanair/aircraft
+Vulcanair,P68C,Twin Engine,https://www.controller.com/listings/for-sale/vulcanair/aircraft
