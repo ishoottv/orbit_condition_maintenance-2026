@@ -94,6 +94,36 @@ const aircraft = [
     jobberClientId: "jobber-client-demo-placeholder",
     createdAt: now,
     updatedAt: now
+  },
+  {
+    id: "aircraft-1782847666524",
+    clientId: client.id,
+    tailNumber: "N44327",
+    aircraftType: "Jet",
+    manufacturer: "Beechcraft",
+    make: "Beechcraft",
+    model: "Hawker 800XP",
+    year: 2010,
+    serialNumber: "123456789",
+    baseAirport: "KOSH",
+    hangarLocationNotes: null,
+    programType: "NONE",
+    clientRelationshipType: "ACTIVE_NON_PROGRAM",
+    usageProfile: "STANDARD",
+    hangarStatus: "HANGARED",
+    ceramicCoatingStatus: "Yes",
+    lastServiceDate: new Date("2026-01-27"),
+    nextRecommendedServiceDate: new Date("2027-01-27"),
+    recommendedServiceIntervalDays: 365,
+    recommendedServiceType: "reset",
+    recommendationOverride: false,
+    notes: null,
+    aircraftImageUrl: null,
+    aircraftImagePath: null,
+    aircraftImageUploadedAt: null,
+    jobberClientId: "BASLER",
+    createdAt: now,
+    updatedAt: now
   }
 ];
 mergePersistedRows("aircraft", aircraft);
@@ -152,6 +182,36 @@ const serviceVisits = [
     jobberInvoiceId: null,
     createdAt: now,
     updatedAt: now
+  },
+  {
+    id: "serviceVisit-1782847973268",
+    aircraftId: "aircraft-1782847666524",
+    clientId: client.id,
+    date: new Date("2026-07-03"),
+    serviceLocation: "KOSH",
+    technicianId: "demo-tech",
+    serviceTypes: ["Dry Wash", "Window Cleaning", "Brightwork Polish", "Ceramic Coating", "Gear Well Cleaning"],
+    serviceVisitType: "INDIVIDUAL_SERVICE",
+    serviceCategory: "EXTERIOR_WASH",
+    status: "IN_PROGRESS",
+    scheduledStartTime: new Date("2026-07-03T09:00:00"),
+    scheduledEndTime: new Date("2026-07-03T17:00:00"),
+    scheduledConfirmationEmailStatus: "NOT_SENT",
+    approvalAlertEmailStatus: "NOT_SENT",
+    approvalAlertError: "Service approval created, but email was not sent because email delivery is not configured.",
+    approvedByUserId: "demo-viewer",
+    approvedAt: new Date("2026-06-30T19:35:44.802Z"),
+    actualStartedAt: new Date("2026-07-01T01:35:00.358Z"),
+    weatherEnvironmentNotes: null,
+    technicianNotes: null,
+    clientFacingSummary: null,
+    internalNotes: null,
+    nextRecommendedServiceDate: null,
+    jobberJobId: "2010",
+    jobberQuoteId: "2010",
+    jobberInvoiceId: "2010",
+    createdAt: now,
+    updatedAt: now
   }
 ];
 
@@ -193,7 +253,20 @@ const conditionScores = [
     clientVisible: true,
     createdAt: now,
     updatedAt: now
-  }))
+  })),
+  {
+    id: "conditionScore-1782847973268-exterior-paint",
+    serviceVisitId: "serviceVisit-1782847973268",
+    aircraftId: "aircraft-1782847666524",
+    category: "Exterior paint",
+    score: 8,
+    notApplicable: false,
+    technicianNotes: null,
+    recommendedAction: null,
+    clientVisible: true,
+    createdAt: now,
+    updatedAt: now
+  }
 ];
 
 const photos = [
@@ -223,6 +296,24 @@ const calendarEvents = [
     location: "KDAL Hangar 4",
     description: "Aircraft: N123JG - Gulfstream G500\nClient: JetGlow Demo Flight Department\nServices planned: ORBIT Visit, Dry Wash, Brightwork Polish, Interior Wipedown\nService location: KDAL Hangar 4\nTechnician/team: Taylor Technician",
     status: "COMPLETED",
+    createdAt: now,
+    updatedAt: now
+  },
+  {
+    id: "calendarEvent-1782847973270",
+    serviceVisitId: "serviceVisit-1782847973268",
+    aircraftId: "aircraft-1782847666524",
+    clientId: client.id,
+    title: "JetGlow Service Visit - N44327",
+    startTime: new Date("2026-07-03T09:00:00"),
+    endTime: new Date("2026-07-03T17:00:00"),
+    location: "KOSH",
+    description: "Aircraft: N44327 - Beechcraft Hawker 800XP\nClient: JetGlow Demo Flight Department\nServices planned: Dry Wash, Window Cleaning, Brightwork Polish, Ceramic Coating, Gear Well Cleaning\nService location: KOSH\nTechnician/team: Taylor Technician",
+    status: "IN_PROGRESS",
+    approvalStatus: "APPROVED",
+    clientApprovalRequired: false,
+    confirmedAt: new Date("2026-06-30T19:35:44.802Z"),
+    clientApprovedAt: new Date("2026-06-30T19:35:44.802Z"),
     createdAt: now,
     updatedAt: now
   }
@@ -261,10 +352,15 @@ function mergePersistedRows(modelName: string, table: AnyRecord[]) {
 
 function persistDemoRows(modelName: string, table: AnyRecord[]) {
   if (!["aircraft", "serviceVisit", "conditionScore", "photo", "calendarEvent", "aircraftModel"].includes(modelName)) return;
+  if (process.env.VERCEL || process.env.NODE_ENV === "production") return;
   const generatedRows = table.filter((row) => shouldPersistDemoRow(modelName, row));
   const filePath = persistedDemoPath(modelName);
-  mkdirSync(path.dirname(filePath), { recursive: true });
-  writeFileSync(filePath, JSON.stringify(generatedRows, null, 2));
+  try {
+    mkdirSync(path.dirname(filePath), { recursive: true });
+    writeFileSync(filePath, JSON.stringify(generatedRows, null, 2));
+  } catch {
+    // Demo persistence is best-effort. Serverless deployments should use Postgres.
+  }
 }
 
 function shouldPersistDemoRow(modelName: string, row: AnyRecord) {
@@ -285,6 +381,10 @@ function reviveDates(_key: string, value: unknown) {
 function whereMatch(record: AnyRecord, where?: AnyRecord): boolean {
   if (!where) return true;
   return Object.entries(where).every(([key, value]) => {
+    if (key === "serviceVisitId_category" && value && typeof value === "object") {
+      const compound = value as AnyRecord;
+      return record.serviceVisitId === compound.serviceVisitId && record.category === compound.category;
+    }
     if (value === null) return record[key] == null;
     if (value && typeof value === "object" && "in" in value) return value.in.includes(record[key]);
     if (value && typeof value === "object" && "not" in value) return value.not === null ? record[key] != null : record[key] !== value.not;
