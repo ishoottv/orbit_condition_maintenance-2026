@@ -1,16 +1,27 @@
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
-import { AlertTriangle, CheckCircle2, Download, FileText, Plus } from "lucide-react";
+import { pdf } from "@react-pdf/renderer";
+import { AlertTriangle, CheckCircle2, Download, FileText } from "lucide-react";
 import { AircraftTitleHeader } from "@/components/AircraftTitleHeader";
 import { Button, ButtonLink } from "@/components/Button";
 import { ConditionScoreForm, conditionScoringSummary } from "@/components/ConditionScoreForm";
-import { PhotoUploadForm } from "@/components/PhotoUploadForm";
-import { conditionCategories, recommendationPriorities, serviceTypes } from "@/lib/constants";
+import { ReportEmailToast } from "@/components/ReportEmailToast";
+import { conditionCategories, jetGlowRecommendedServiceTypes, recommendationPriorities, serviceTypes } from "@/lib/constants";
 import { conditionScoreClientVisible } from "@/lib/condition-score-policy";
+import { sendConditionReportEmail } from "@/lib/email";
 import { canArchiveServiceVisit, canCancelServiceVisit, canDeleteServiceVisit, canStartServiceVisit } from "@/lib/access-control";
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { addDays, recommendedServiceIntervalDays, recommendedServiceType, suggestedFollowUpIntervalDays } from "@/lib/recommendation-rules";
+import { getReportVisit, type ReportInspectionPhase } from "@/lib/report-data";
+import { ConditionReportDocument } from "@/lib/report-pdf";
+import {
+  addDays,
+  aircraftRotationIntervalDays,
+  recommendedServiceType,
+  resolveNextServiceSelection,
+  serviceCategoryRecommendedServiceType,
+  serviceCategorySuggestedIntervalDays
+} from "@/lib/recommendation-rules";
 import { requireNonEmptyReason, validateDeleteConfirmation } from "@/lib/service-visit-management";
 import { formatDate, formatStatus } from "@/lib/utils";
 
@@ -19,18 +30,18 @@ export default async function ServiceVisitDetailPage({
   searchParams
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ scoreStep?: string }>;
+  searchParams: Promise<{ scoreStep?: string; scorePhase?: string; reportEmail?: string }>;
 }) {
   const user = await requireUser(["ADMIN", "TECHNICIAN"]);
   const { id } = await params;
-  const { scoreStep } = await searchParams;
+  const { scoreStep, scorePhase, reportEmail } = await searchParams;
   const visit = await prisma.serviceVisit.findUnique({
     where: { id },
     include: {
       aircraft: true,
       client: true,
       technician: true,
-      conditionScores: { orderBy: { category: "asc" }, include: { photos: { orderBy: { createdAt: "desc" } } } },
+      conditionScores: { orderBy: [{ inspectionPhase: "asc" }, { category: "asc" }], include: { photos: { orderBy: { createdAt: "desc" } } } },
       photos: { orderBy: { createdAt: "desc" } },
       recommendations: { orderBy: { createdAt: "desc" } },
       reports: true,
@@ -47,46 +58,48 @@ export default async function ServiceVisitDetailPage({
   const isDeleted = Boolean(visit.deletedAt);
   const isManagementLocked = isCanceled || isArchived || isDeleted;
   const isPlanningLocked = isAwaitingApproval || hasChangeRequest || isScheduled || visit.status === "DRAFT" || isManagementLocked;
-  const scoringSummary = conditionScoringSummary(visit.conditionScores);
-  const currentScoreStep = parseScoreStep(scoreStep);
+  const currentInspectionPhase = normalizeInspectionPhase(scorePhase);
+  const preInspectionScores = scoresForPhase(visit.conditionScores, "PRE_INSPECTION");
+  const postInspectionScores = scoresForPhase(visit.conditionScores, "POST_INSPECTION");
+  const preInspectionSummary = conditionScoringSummary(preInspectionScores);
+  const postInspectionSummary = conditionScoringSummary(postInspectionScores);
+  const scoringSummary = postInspectionSummary;
+  const activeScoringScores = currentInspectionPhase === "PRE_INSPECTION" ? preInspectionScores : postInspectionScores;
+  const preInspectionNextStep = nextConditionScoringStep(preInspectionScores);
+  const postInspectionNextStep = nextConditionScoringStep(postInspectionScores);
+  const nextScoringStep = nextConditionScoringStep(activeScoringScores);
+  const currentScoreStep = scoreStep ? parseScoreStep(scoreStep) : nextScoringStep;
   const isScoringWizardOpen = !isPlanningLocked && typeof scoreStep === "string";
   const currentConditionPhotoStep = conditionPhotoStep(currentScoreStep);
   const clientVisiblePhotos = visit.photos.filter((photo) => photo.clientVisible);
-  const generalPhotos = visit.photos.filter((photo) => !photo.conditionScoreId);
-  const clientVisibleRecommendations = visit.recommendations.filter((rec) => rec.clientVisible);
   const reportWarnings = [
     scoringSummary.completed < conditionCategories.length
-      ? `Missing condition scores (${scoringSummary.completed}/${conditionCategories.length} completed)`
+      ? `Missing post-inspection condition scores (${scoringSummary.completed}/${conditionCategories.length} completed)`
       : null,
     visit.clientFacingSummary ? null : "Missing client-facing summary",
-    clientVisiblePhotos.length > 0 ? null : "No client-visible photos",
-    visit.recommendations.length > 0 ? null : "No recommendations added",
-    visit.recommendations.length > 0 && clientVisibleRecommendations.length === 0 ? "No client-visible recommendations" : null
+    clientVisiblePhotos.length > 0 ? null : "No client-visible photos"
   ].filter(Boolean) as string[];
-  const suggestedInterval = suggestedFollowUpIntervalDays(visit.serviceCategory);
-  const calculatedInterval =
+  const aircraftRuleInput = {
+    aircraftType: visit.aircraft.aircraftType,
+    usageProfile: visit.aircraft.usageProfile,
+    hangarStatus: visit.aircraft.hangarStatus,
+    programType: visit.aircraft.programType,
+    clientRelationshipType: visit.aircraft.clientRelationshipType,
+    serviceCategory: visit.serviceCategory,
+    ceramicCoatingStatus: visit.aircraft.ceramicCoatingStatus
+  };
+  const aircraftRotationInterval =
     visit.aircraft.recommendationOverride && visit.aircraft.recommendedServiceIntervalDays
       ? visit.aircraft.recommendedServiceIntervalDays
-      : recommendedServiceIntervalDays({
-          aircraftType: visit.aircraft.aircraftType,
-          usageProfile: visit.aircraft.usageProfile,
-          hangarStatus: visit.aircraft.hangarStatus,
-          programType: visit.aircraft.programType,
-          clientRelationshipType: visit.aircraft.clientRelationshipType,
-          serviceCategory: visit.serviceCategory,
-          ceramicCoatingStatus: visit.aircraft.ceramicCoatingStatus
-        });
-  const recommendedDate =
-    visit.nextRecommendedServiceDate ??
-    (visit.aircraft.recommendationOverride ? visit.aircraft.nextRecommendedServiceDate : null) ??
-    (calculatedInterval ? addDays(visit.date, calculatedInterval) : null);
-  const calculatedServiceType =
-    visit.aircraft.recommendedServiceType ||
-    recommendedServiceType({
-      programType: visit.aircraft.programType,
-      clientRelationshipType: visit.aircraft.clientRelationshipType,
-      serviceCategory: visit.serviceCategory
-    });
+      : aircraftRotationIntervalDays(aircraftRuleInput);
+  const serviceSuggestionInterval = serviceCategorySuggestedIntervalDays(visit.serviceCategory);
+  const aircraftRotationDate = aircraftRotationInterval ? addDays(visit.date, aircraftRotationInterval) : null;
+  const serviceSuggestionDate = serviceSuggestionInterval ? addDays(visit.date, serviceSuggestionInterval) : null;
+  const recommendedDate = visit.nextRecommendedServiceDate ?? (visit.aircraft.recommendationOverride ? visit.aircraft.nextRecommendedServiceDate : null) ?? aircraftRotationDate;
+  const aircraftRotationServiceType = visit.aircraft.recommendedServiceType || recommendedServiceType(aircraftRuleInput);
+  const serviceSuggestionServiceType = serviceCategoryRecommendedServiceType(visit.serviceCategory);
+  const selectedRecommendedServiceType = normalizeJetGlowRecommendedServiceType(aircraftRotationServiceType);
+  const conditionRecommendedActions = conditionActionSummary(visit.conditionScores);
 
   async function saveScores(formData: FormData) {
     "use server";
@@ -98,38 +111,51 @@ export default async function ServiceVisitDetailPage({
     const category = String(formData.get("scoreCategory") ?? "");
     if (!conditionCategories.includes(category as (typeof conditionCategories)[number])) throw new Error("Unknown condition scoring category.");
     const key = category.replaceAll(" ", "_").replaceAll("/", "_").toLowerCase();
-    const existing = await prisma.conditionScore.findUnique({ where: { serviceVisitId_category: { serviceVisitId: visitId, category } } });
+    const inspectionPhase = normalizeInspectionPhase(formData.get("inspectionPhase"));
+    const existing = await prisma.conditionScore.findUnique({ where: { serviceVisitId_inspectionPhase_category: { serviceVisitId: visitId, inspectionPhase: inspectionPhase as never, category } } });
     const microStep = String(formData.get("microStep") ?? "");
     const actionChoice = optional(formData.get(`${key}:actionChoice`));
     const customAction = optional(formData.get(`${key}:customAction`));
-    const nextAction = actionChoice === "Custom recommendation" ? customAction : actionChoice;
+    const nextAction = actionChoice === "Custom recommended action" ? customAction : actionChoice;
     const existingScore = existing?.score ?? 8;
     const existingNotApplicable = Boolean(existing?.notApplicable);
     const nextNotApplicable = formData.has(`${key}:notApplicable`) ? formData.get(`${key}:notApplicable`) === "true" : existingNotApplicable;
     const nextScore = formData.has(`${key}:score`) || formData.has(`${key}:scoreNumber`)
       ? clampScore(Number(formData.get(`${key}:scoreNumber`) || formData.get(`${key}:score`)))
       : existingScore;
+    const nextChecklistItems = microStep === "checklist"
+      ? formData.getAll(`${key}:checklist`).map(String).filter(Boolean)
+      : existing?.conditionChecklistItems ?? [];
     const updateData = {
       score: nextNotApplicable ? existingScore : nextScore,
       notApplicable: nextNotApplicable,
+      conditionChecklistItems: nextChecklistItems,
       technicianNotes: microStep === "notes" ? optional(formData.get(`${key}:notes`)) : existing?.technicianNotes ?? null,
       recommendedAction: microStep === "action" ? nextAction : existing?.recommendedAction ?? null,
       clientVisible: conditionScoreClientVisible()
     };
     await prisma.conditionScore.upsert({
-      where: { serviceVisitId_category: { serviceVisitId: visitId, category } },
+      where: { serviceVisitId_inspectionPhase_category: { serviceVisitId: visitId, inspectionPhase: inspectionPhase as never, category } },
       update: updateData,
       create: {
         serviceVisitId: visitId,
         aircraftId: currentVisit.aircraftId,
+        inspectionPhase: inspectionPhase as never,
         category,
         ...updateData,
         clientVisible: conditionScoreClientVisible()
       }
     });
     revalidatePath(`/service-visits/${visitId}`);
-    const targetStep = normalizeScoreStep(formData.get("targetStep"), String(formData.get("currentStep") ?? "0.0"));
-    redirect(`/service-visits/${visitId}?scoreStep=${targetStep}`);
+    const currentStep = normalizeScoreStep(formData.get("currentStep"), "0.0");
+    const isSaveProgress = formData.get("saveIntent") === "save-progress";
+    let targetStep = normalizeScoreStep(formData.get("targetStep"), currentStep);
+    if (isSaveProgress) targetStep = currentStep;
+    if (!isSaveProgress && targetStep === currentStep) targetStep = nextScoreStepValue(currentStep);
+    if (!isSaveProgress && microStep === "score" && nextNotApplicable && targetStep !== currentStep) {
+      targetStep = nextCategoryScoreStep(category);
+    }
+    redirect(`/service-visits/${visitId}?scorePhase=${inspectionPhase === "PRE_INSPECTION" ? "pre" : "post"}&scoreStep=${targetStep}`);
   }
 
   async function startService() {
@@ -275,37 +301,45 @@ export default async function ServiceVisitDetailPage({
     const currentVisit = await prisma.serviceVisit.findUniqueOrThrow({ where: { id: visitId }, include: { aircraft: true } });
     ensureVisitCanBeEdited(currentVisit);
     const serviceDate = currentVisit.date;
-    const manualDate = dateOrNull(formData.get("recommendedServiceDate"));
-    const interval =
-      numberOrNull(formData.get("recommendedServiceIntervalDays")) ??
-      recommendedServiceIntervalDays({
-        aircraftType: currentVisit.aircraft.aircraftType,
-        usageProfile: currentVisit.aircraft.usageProfile,
-        hangarStatus: currentVisit.aircraft.hangarStatus,
-        programType: currentVisit.aircraft.programType,
-        clientRelationshipType: currentVisit.aircraft.clientRelationshipType,
-        serviceCategory: currentVisit.serviceCategory,
-        ceramicCoatingStatus: currentVisit.aircraft.ceramicCoatingStatus
-      });
-    const nextDate = manualDate ?? (currentVisit.aircraft.recommendationOverride ? currentVisit.aircraft.nextRecommendedServiceDate : null) ?? (interval ? addDays(serviceDate, interval) : null);
-    const nextType =
-      optional(formData.get("recommendedServiceType")) ??
-      recommendedServiceType({
-        programType: currentVisit.aircraft.programType,
-        clientRelationshipType: currentVisit.aircraft.clientRelationshipType,
-        serviceCategory: currentVisit.serviceCategory
-      });
+    const ruleInput = {
+      aircraftType: currentVisit.aircraft.aircraftType,
+      usageProfile: currentVisit.aircraft.usageProfile,
+      hangarStatus: currentVisit.aircraft.hangarStatus,
+      programType: currentVisit.aircraft.programType,
+      clientRelationshipType: currentVisit.aircraft.clientRelationshipType,
+      serviceCategory: currentVisit.serviceCategory,
+      ceramicCoatingStatus: currentVisit.aircraft.ceramicCoatingStatus
+    };
+    const selectedSource = String(formData.get("nextServiceChoice") || "AIRCRAFT_ROTATION");
+    const customDate = dateOrNull(formData.get("customRecommendedServiceDate"));
+    const customType = optional(formData.get("customRecommendedServiceType"));
+    const overrideReason = optional(formData.get("nextServiceOverrideReason"));
+    const selection = resolveNextServiceSelection({
+      choice: selectedSource,
+      serviceDate,
+      ruleInput,
+      customDate,
+      customServiceType: customType,
+      customIntervalDays: numberOrNull(formData.get("customRecommendedServiceIntervalDays"))
+    });
     await prisma.serviceVisit.update({
       where: { id: visitId },
-      data: { status: "COMPLETED", nextRecommendedServiceDate: nextDate }
+      data: { status: "COMPLETED", nextRecommendedServiceDate: selection.nextDate }
     });
     await prisma.aircraft.update({
       where: { id: currentVisit.aircraftId },
       data: {
         lastServiceDate: serviceDate,
-        nextRecommendedServiceDate: nextDate,
-        recommendedServiceIntervalDays: interval,
-        recommendedServiceType: nextType
+        nextRecommendedServiceDate: selection.nextDate,
+        recommendedServiceIntervalDays: selection.interval,
+        recommendedServiceType: selection.nextType,
+        nextServiceCalculationSource: selection.calculationSource,
+        nextServiceOverrideEnabled: selection.overrideEnabled,
+        nextServiceOverrideReason: overrideReason,
+        aircraftRotationIntervalDays: selection.aircraftInterval,
+        aircraftRotationSuggestedDate: selection.aircraftDate,
+        serviceCategorySuggestedIntervalDays: selection.serviceInterval,
+        serviceCategorySuggestedDate: selection.serviceDateSuggestion
       }
     });
     if (formData.get("recommendFollowUp") === "true") {
@@ -313,16 +347,16 @@ export default async function ServiceVisitDetailPage({
         data: {
           aircraftId: currentVisit.aircraftId,
           serviceVisitId: currentVisit.id,
-          title: nextType,
+          title: selection.nextType,
           description:
             optional(formData.get("clientFacingSummary")) ??
-            (nextDate
-              ? `Based on the aircraft condition and the service performed, JetGlow recommends the next appearance maintenance visit by ${formatDate(nextDate)}.`
+            (selection.nextDate
+              ? `Based on the aircraft condition and the service performed, JetGlow recommends the next appearance maintenance visit by ${formatDate(selection.nextDate)}.`
               : "Based on the aircraft condition and the service performed, JetGlow recommends a future appearance maintenance visit."),
           internalNotes: optional(formData.get("internalNotes")),
           priority: String(formData.get("priority") || "MEDIUM") as never,
-          recommendedServiceType: nextType,
-          dueDate: nextDate,
+          recommendedServiceType: selection.nextType,
+          dueDate: selection.nextDate,
           clientVisible: formData.getAll("clientVisible").includes("true"),
           status: "OPEN"
         }
@@ -342,28 +376,31 @@ export default async function ServiceVisitDetailPage({
     revalidatePath("/reports");
     revalidatePath("/dashboard");
     revalidatePath("/recommendations");
+    redirect(`/service-visits/${visitId}#complete-service`);
   }
 
-  async function createRecommendation(formData: FormData) {
+  async function sendConditionReport(formData: FormData) {
     "use server";
     await requireUser(["ADMIN", "TECHNICIAN"]);
     const { id: visitId } = await params;
-    const currentVisit = await prisma.serviceVisit.findUniqueOrThrow({ where: { id: visitId } });
-    ensureVisitCanBeEdited(currentVisit);
-    await prisma.recommendation.create({
-      data: {
-        aircraftId: currentVisit.aircraftId,
-        serviceVisitId: currentVisit.id,
-        title: String(formData.get("title")),
-        description: String(formData.get("description")),
-        priority: String(formData.get("priority")) as never,
-        recommendedServiceType: optional(formData.get("recommendedServiceType")),
-        dueDate: dateOrNull(formData.get("dueDate")),
-        clientVisible: formData.get("clientVisible") === "true",
-        status: "OPEN"
-      }
+    const phase = reportPhaseFromForm(formData.get("reportPhase"));
+    const recipientType = String(formData.get("recipientType") ?? "");
+    const reportVisit = await getReportVisit(visitId, phase);
+    if (!reportVisit) throw new Error("Report not found.");
+
+    const to = recipientType === "ops" ? "ops@jetglowaviation.com" : reportVisit.client.email;
+    const reportLabel = reportPhaseLabel(phase);
+    const blob = await pdf(ConditionReportDocument({ visit: reportVisit, inspectionPhase: phase })).toBlob();
+    const result = await sendConditionReportEmail({
+      to,
+      subject: `JetGlow ${reportLabel} - ${reportVisit.aircraft.tailNumber}`,
+      pdf: Buffer.from(await blob.arrayBuffer()),
+      filename: `${reportVisit.aircraft.tailNumber}-${reportPhaseFilename(phase)}.pdf`,
+      reportLabel
     });
-    revalidatePath(`/service-visits/${visitId}`);
+
+    const status = result.status === "SENT" ? "sent" : result.status === "FAILED" ? "failed" : "not-sent";
+    redirect(`/service-visits/${visitId}?reportEmail=${status}-${recipientType || "client"}#reports`);
   }
 
   async function cancelVisit(formData: FormData) {
@@ -440,8 +477,19 @@ export default async function ServiceVisitDetailPage({
     revalidatePath("/client-portal");
   }
 
+  if (isScoringWizardOpen) {
+    return (
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-zinc-50 px-3 py-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-6">
+        <div id="condition-scoring" className="mx-auto max-w-2xl">
+          <ConditionScoreForm action={saveScores} scores={activeScoringScores} serviceVisitId={visit.id} aircraftId={visit.aircraftId} inspectionPhase={currentInspectionPhase} currentStep={currentScoreStep} />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
+      {reportEmail ? <ReportEmailToast value={reportEmail} /> : null}
       <AircraftTitleHeader
         aircraftImageUrl={visit.aircraft.aircraftImageUrl}
         tailNumber={visit.aircraft.tailNumber}
@@ -470,18 +518,18 @@ export default async function ServiceVisitDetailPage({
           ) : null}
           {!isPlanningLocked ? (
             <>
-              <ButtonLink href={`/service-visits/${visit.id}?scoreStep=${currentScoreStep}#condition-scoring`} className="min-h-14 w-full text-base">
+              <ButtonLink href={`/service-visits/${visit.id}?scorePhase=post&scoreStep=${postInspectionNextStep}#condition-scoring`} className="min-h-14 w-full text-base">
                 {scoringSummary.status === "Not Started" ? "Start Scoring" : "Continue Scoring"}
               </ButtonLink>
-              <ButtonLink href={isScoringWizardOpen ? `/service-visits/${visit.id}?scoreStep=${currentConditionPhotoStep}#condition-scoring` : "#service-photos"} variant="secondary" className="min-h-14 w-full text-base">
-                {isScoringWizardOpen ? "Upload Score Photos" : "Upload Photos"}
+              <ButtonLink href={isScoringWizardOpen ? `/service-visits/${visit.id}?scorePhase=${currentInspectionPhase === "PRE_INSPECTION" ? "pre" : "post"}&scoreStep=${currentConditionPhotoStep}#condition-scoring` : `/service-visits/${visit.id}?scorePhase=post&scoreStep=${conditionPhotoStep(postInspectionNextStep)}#condition-scoring`} variant="secondary" className="min-h-14 w-full text-base">
+                Add Score Photos
               </ButtonLink>
               {!isComplete ? (
                 <ButtonLink href="#complete-service" variant="secondary" className="min-h-14 w-full text-base">
                   Complete Visit
                 </ButtonLink>
               ) : (
-                <ButtonLink href={`/api/reports/${visit.id}/pdf`} variant="secondary" className="min-h-14 w-full text-base">
+                <ButtonLink href={`/api/reports/${visit.id}/pdf?phase=combined`} variant="secondary" className="min-h-14 w-full text-base">
                   View Report
                 </ButtonLink>
               )}
@@ -630,103 +678,40 @@ export default async function ServiceVisitDetailPage({
       {isPlanningLocked ? null : (
         <>
       {isScoringWizardOpen ? null : <ReportReadiness warnings={reportWarnings} />}
+      {reportEmail ? <ReportEmailNotice value={reportEmail} /> : null}
 
       <section id="condition-scoring" className="scroll-mt-24 space-y-4">
         <div className="card p-5">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-sm font-semibold uppercase text-zinc-500">Condition Scoring</p>
-              <h2 className="mt-1 text-xl font-semibold text-zinc-950">
-                Condition Scoring: {scoringSummary.completed} of {scoringSummary.total} categories completed
-              </h2>
-              <p className="mt-1 text-sm font-semibold text-zinc-700">{scoringSummary.status}</p>
-              <p className="mt-2 text-sm text-zinc-600">
-                Work through one condition category at a time. Scores, notes, and category photos are client-facing.
-              </p>
-            </div>
-            <ButtonLink href={`/service-visits/${visit.id}?scoreStep=${currentScoreStep}`} className="min-h-12 w-full sm:w-auto">
-              {scoringSummary.status === "Not Started" ? "Start Condition Scoring" : "Continue Condition Scoring"}
-            </ButtonLink>
+          <p className="text-sm font-semibold uppercase text-zinc-500">Condition Scoring</p>
+          <h2 className="mt-1 text-xl font-semibold text-zinc-950">Pre and Post Inspection Reports</h2>
+          <p className="mt-2 text-sm text-zinc-600">
+            Complete a pre-inspection report before service and a post-inspection report after service. Scores, notes, and category photos are client-facing.
+          </p>
+          <div className="mt-5 grid gap-3 md:grid-cols-2">
+            <InspectionScoringCard
+              serviceVisitId={visit.id}
+              phase="pre"
+              title="Pre-Inspection Condition Report"
+              description="Document the aircraft condition before JetGlow service begins."
+              summary={preInspectionSummary}
+              nextStep={preInspectionNextStep}
+              sendReport={sendConditionReport}
+            />
+            <InspectionScoringCard
+              serviceVisitId={visit.id}
+              phase="post"
+              title="Post-Inspection Condition Report"
+              description="Document the aircraft condition after service is completed."
+              summary={postInspectionSummary}
+              nextStep={postInspectionNextStep}
+              sendReport={sendConditionReport}
+            />
           </div>
         </div>
-        <ConditionScoreForm action={saveScores} scores={visit.conditionScores} serviceVisitId={visit.id} aircraftId={visit.aircraftId} currentStep={currentScoreStep} />
       </section>
 
       {isScoringWizardOpen ? null : (
         <>
-      <section id="service-photos" className="card scroll-mt-24 p-5">
-        <h2 className="text-lg font-semibold">Photos</h2>
-        <div className="mt-4">
-          <PhotoUploadForm serviceVisitId={visit.id} aircraftId={visit.aircraftId} />
-        </div>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {generalPhotos.map((photo) => (
-            <div key={photo.id} className="overflow-hidden rounded-md border border-zinc-200 bg-white text-sm">
-              {photo.publicUrl ? (
-                <div
-                  aria-label={photo.caption || `${photo.stage} ${photo.category}`}
-                  className="h-36 bg-zinc-100 bg-cover bg-center"
-                  style={{ backgroundImage: `url("${photo.publicUrl}")` }}
-                />
-              ) : null}
-              <div className="p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <p className="font-medium">{photo.stage} - {photo.category}</p>
-                  <span className="text-xs text-zinc-500">{photo.clientVisible ? "Client" : "Internal"}</span>
-                </div>
-                <p className="mt-1 text-zinc-600">{photo.caption || photo.storagePath}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="card p-5">
-        <h2 className="text-lg font-semibold">Recommendations</h2>
-        <form action={createRecommendation} className="mt-4 grid gap-3 rounded-md border border-zinc-200 bg-zinc-50 p-4 md:grid-cols-2">
-          <input name="title" className="field" placeholder="Recommendation title" required />
-          <select name="priority" className="field" defaultValue="MEDIUM">
-            {recommendationPriorities.map((priority) => (
-              <option key={priority} value={priority}>
-                {priority}
-              </option>
-            ))}
-          </select>
-          <textarea name="description" className="field min-h-24 md:col-span-2" placeholder="Description" required />
-          <select name="recommendedServiceType" className="field" defaultValue="">
-            <option value="">Recommended service type</option>
-            {serviceTypes.map((service) => (
-              <option key={service} value={service}>
-                {service}
-              </option>
-            ))}
-          </select>
-          <input name="dueDate" type="date" className="field" />
-          <label className="flex min-h-11 items-center gap-2 rounded-md bg-white px-3 text-sm font-medium text-zinc-700">
-            <input name="clientVisible" value="true" type="checkbox" defaultChecked className="h-5 w-5 accent-jet-gold" />
-            Client-visible
-          </label>
-          <p className="rounded-md bg-white px-3 py-2 text-xs text-zinc-500 md:col-span-2">
-            Leave Client-visible unchecked for internal-only recommendations.
-          </p>
-          <Button className="gap-2 md:w-fit">
-            <Plus className="h-4 w-4" />
-            Add recommendation
-          </Button>
-        </form>
-        <div className="mt-4 grid gap-3 md:grid-cols-2">
-          {visit.recommendations.map((rec) => (
-            <div key={rec.id} className="rounded-md border border-zinc-200 p-4">
-              <p className="font-medium text-zinc-950">{rec.title}</p>
-              <p className="mt-2 text-sm text-zinc-600">{rec.description}</p>
-              <p className="mt-3 text-xs font-medium text-zinc-500">
-                {rec.priority} - {rec.status} - {rec.clientVisible ? "Client-visible" : "Internal"}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
       <section className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         <form action={saveVisitNotes} className="card p-5">
           <h2 className="text-lg font-semibold text-zinc-950">Technician Notes and Client-Facing Summary</h2>
@@ -757,45 +742,104 @@ export default async function ServiceVisitDetailPage({
             Complete Service and Generate Final Report
           </h2>
           <p className="mt-2 text-sm text-zinc-600">
-            Complete the service after scores, photos, notes, and recommendations are ready. Warnings above do not block final PDF generation.
+            Complete the service after scores, category photos, notes, and condition recommended actions are ready. Warnings above do not block final PDF generation.
           </p>
           <div className="mt-5 flex flex-col gap-3">
             {!isComplete ? (
               <form action={completeVisit} className="space-y-3 rounded-md border border-zinc-200 bg-zinc-50 p-4">
                 <h3 className="font-semibold text-zinc-950">Recommended Next Service</h3>
                 <p className="text-sm text-zinc-600">
-                  Based on the aircraft condition and the service performed, JetGlow recommends the next appearance maintenance visit by {formatDate(recommendedDate)}.
+                  Aircraft/program rotation is the primary recommendation. Service category timing is shown as a secondary suggestion and only saves if selected.
                 </p>
+                <div className="grid gap-3 md:grid-cols-2">
+                  <div className="rounded-md border border-zinc-200 bg-white p-3">
+                    <p className="text-xs font-semibold uppercase text-zinc-500">Aircraft Rotation</p>
+                    <p className="mt-1 text-lg font-semibold text-zinc-950">
+                      {aircraftRotationInterval ? `${aircraftRotationInterval} days` : "Manual required"} - {formatDate(aircraftRotationDate)}
+                    </p>
+                    <p className="mt-1 text-sm text-zinc-600">{aircraftRotationServiceType}</p>
+                  </div>
+                  <div className="rounded-md border border-zinc-200 bg-white p-3">
+                    <p className="text-xs font-semibold uppercase text-zinc-500">Service-Specific Suggestion</p>
+                    <p className="mt-1 text-lg font-semibold text-zinc-950">
+                      {serviceSuggestionInterval ? `${serviceSuggestionInterval} days` : "Manual only"} - {formatDate(serviceSuggestionDate)}
+                    </p>
+                    <p className="mt-1 text-sm text-zinc-600">{serviceSuggestionServiceType}</p>
+                  </div>
+                </div>
+                <div className="grid gap-2">
+                  <label className="flex min-h-12 items-start gap-3 rounded-md border border-zinc-300 bg-white p-3 text-sm font-semibold text-zinc-950">
+                    <input name="nextServiceChoice" value="AIRCRAFT_ROTATION" type="radio" defaultChecked className="mt-1 h-5 w-5 accent-jet-gold" />
+                    <span>
+                      Use Aircraft Rotation
+                      <span className="block text-sm font-normal text-zinc-600">{aircraftRotationDate ? formatDate(aircraftRotationDate) : "Choose this only when rotation can be calculated."}</span>
+                    </span>
+                  </label>
+                  <label className="flex min-h-12 items-start gap-3 rounded-md border border-zinc-300 bg-white p-3 text-sm font-semibold text-zinc-950">
+                    <input name="nextServiceChoice" value="SERVICE_CATEGORY_SUGGESTION" type="radio" disabled={!serviceSuggestionDate} className="mt-1 h-5 w-5 accent-jet-gold disabled:opacity-50" />
+                    <span>
+                      Use Service Suggestion
+                      <span className="block text-sm font-normal text-zinc-600">{serviceSuggestionDate ? formatDate(serviceSuggestionDate) : "This category is manual/date-by-findings only."}</span>
+                    </span>
+                  </label>
+                  <label className="flex min-h-12 items-start gap-3 rounded-md border border-zinc-300 bg-white p-3 text-sm font-semibold text-zinc-950">
+                    <input name="nextServiceChoice" value="MANUAL_OVERRIDE" type="radio" className="mt-1 h-5 w-5 accent-jet-gold" />
+                    <span>
+                      Choose Custom Date
+                      <span className="block text-sm font-normal text-zinc-600">Use when JetGlow staff wants to override the calculated rotation.</span>
+                    </span>
+                  </label>
+                </div>
+                <div className="rounded-md border border-zinc-200 bg-white p-3">
+                  <h4 className="font-semibold text-zinc-950">Condition actions noted during scoring</h4>
+                  <p className="mt-1 text-sm text-zinc-600">
+                    These are condition-level recommended actions for the report. They do not create open recommendation records unless you create one follow-up recommendation below.
+                  </p>
+                  {conditionRecommendedActions.length ? (
+                    <ul className="mt-3 space-y-2 text-sm">
+                      {conditionRecommendedActions.map((item) => (
+                        <li key={`${item.phase}-${item.category}`} className="rounded-md bg-zinc-50 p-2">
+                          <span className="font-semibold text-zinc-950">{item.category}:</span>{" "}
+                          <span className="text-zinc-700">{item.action}</span>
+                          <span className="ml-2 text-xs font-semibold text-zinc-500">{item.phase}</span>
+                          <span className="ml-2 text-xs font-semibold text-zinc-500">Source: Condition Score</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-3 text-sm text-zinc-600">No condition recommended actions were entered during scoring.</p>
+                  )}
+                </div>
                 <div className="grid gap-3">
                   <label className="flex min-h-11 items-center gap-2 rounded-md bg-white px-3 text-sm font-medium text-zinc-700">
                     <input name="recommendFollowUp" value="true" type="checkbox" defaultChecked className="h-5 w-5 accent-jet-gold" />
-                    Create follow-up recommendation
+                    Create Follow-Up Recommendation
                   </label>
                   <div>
-                    <label className="label" htmlFor="recommendedServiceType">
-                      Recommended service type
-                    </label>
-                    <input id="recommendedServiceType" name="recommendedServiceType" className="field mt-1 bg-white" defaultValue={calculatedServiceType} />
-                  </div>
-                  <div>
-                    <label className="label" htmlFor="recommendedServiceIntervalDays">
-                      Recommended interval days
+                    <label className="label" htmlFor="customRecommendedServiceDate">
+                      Custom next service date
                     </label>
                     <input
-                      id="recommendedServiceIntervalDays"
-                      name="recommendedServiceIntervalDays"
-                      type="number"
+                      id="customRecommendedServiceDate"
+                      name="customRecommendedServiceDate"
+                      type="date"
                       className="field mt-1 bg-white"
-                      defaultValue={calculatedInterval?.toString() ?? ""}
-                      placeholder={suggestedInterval ? `${suggestedInterval} days suggested by category` : "Manual"}
                     />
                   </div>
                   <div>
-                    <label className="label" htmlFor="recommendedServiceDate">
-                      Follow-up date
+                    <label className="label" htmlFor="customRecommendedServiceType">
+                      Custom recommended service type
                     </label>
-                    <input id="recommendedServiceDate" name="recommendedServiceDate" type="date" className="field mt-1 bg-white" defaultValue={dateInput(recommendedDate)} />
+                    <select id="customRecommendedServiceType" name="customRecommendedServiceType" className="field mt-1 bg-white" defaultValue={selectedRecommendedServiceType}>
+                      {jetGlowRecommendedServiceTypes.map((service) => (
+                        <option key={service} value={service}>
+                          {service}
+                        </option>
+                      ))}
+                    </select>
                   </div>
+                  <input name="customRecommendedServiceIntervalDays" type="hidden" value="" />
+                  <textarea name="nextServiceOverrideReason" className="field min-h-20 bg-white" placeholder="Override reason, if custom date is selected" />
                   <select name="priority" className="field bg-white" defaultValue="MEDIUM">
                     {recommendationPriorities.map((priority) => (
                       <option key={priority} value={priority}>
@@ -825,10 +869,11 @@ export default async function ServiceVisitDetailPage({
                 </Button>
               </form>
             ) : null}
-            <ButtonLink href={`/api/reports/${visit.id}/pdf`} variant={isComplete ? "primary" : "secondary"} className="min-h-12 w-full gap-2">
+            <ButtonLink href={`/api/reports/${visit.id}/pdf?phase=combined`} variant={isComplete ? "primary" : "secondary"} className="min-h-12 w-full gap-2">
               <Download className="h-4 w-4" />
               Generate Final Condition Report
             </ButtonLink>
+            <ReportEmailActions reportPhase="combined" sendReport={sendConditionReport} />
           </div>
           <dl className="mt-5 space-y-3 text-sm">
             <Row label="Jobber job ID" value={visit.jobberJobId} />
@@ -966,6 +1011,112 @@ function TextArea({ name, label, defaultValue }: { name: string; label: string; 
     </div>
   );
 }
+function InspectionScoringCard({
+  serviceVisitId,
+  phase,
+  title,
+  description,
+  summary,
+  nextStep,
+  sendReport
+}: {
+  serviceVisitId: string;
+  phase: "pre" | "post";
+  title: string;
+  description: string;
+  summary: { completed: number; total: number; status: string };
+  nextStep: string;
+  sendReport: (formData: FormData) => Promise<void>;
+}) {
+  const reportPhase = phase === "pre" ? "pre" : "post";
+  return (
+    <div className="rounded-md border border-zinc-200 bg-zinc-50 p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-semibold text-zinc-950">{title}</h3>
+          <p className="mt-1 text-sm text-zinc-600">{description}</p>
+        </div>
+        <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-zinc-700">{summary.status}</span>
+      </div>
+      <div className="mt-4">
+        <div className="flex items-center justify-between text-xs font-semibold uppercase text-zinc-500">
+          <span>{summary.completed} of {summary.total} categories</span>
+          <span>{Math.round((summary.completed / summary.total) * 100)}%</span>
+        </div>
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-zinc-200">
+          <div className="h-full rounded-full bg-jet-gold" style={{ width: `${Math.round((summary.completed / summary.total) * 100)}%` }} />
+        </div>
+      </div>
+      <div className="mt-4 grid gap-2">
+        <ButtonLink href={`/service-visits/${serviceVisitId}?scorePhase=${reportPhase}&scoreStep=${nextStep}`} className="min-h-12 w-full">
+          {summary.status === "Not Started" ? `Start ${title}` : `Continue ${title}`}
+        </ButtonLink>
+        <ButtonLink href={`/api/reports/${serviceVisitId}/pdf?phase=${reportPhase}`} variant="secondary" className="min-h-12 w-full gap-2">
+          <Download className="h-4 w-4" />
+          Download {title}
+        </ButtonLink>
+        <ReportEmailActions reportPhase={reportPhase} sendReport={sendReport} />
+      </div>
+    </div>
+  );
+}
+
+function ReportEmailActions({
+  reportPhase,
+  sendReport
+}: {
+  reportPhase: "pre" | "post" | "combined";
+  sendReport: (formData: FormData) => Promise<void>;
+}) {
+  return (
+    <div id="reports" className="grid gap-2 sm:grid-cols-2">
+      <form action={sendReport}>
+        <input type="hidden" name="reportPhase" value={reportPhase} />
+        <input type="hidden" name="recipientType" value="ops" />
+        <Button variant="secondary" className="min-h-12 w-full">
+          Send to Ops
+        </Button>
+      </form>
+      <form action={sendReport}>
+        <input type="hidden" name="reportPhase" value={reportPhase} />
+        <input type="hidden" name="recipientType" value="client" />
+        <Button variant="secondary" className="min-h-12 w-full">
+          Send to Client
+        </Button>
+      </form>
+    </div>
+  );
+}
+
+function ReportEmailNotice({ value }: { value: string }) {
+  const label = value.includes("ops") ? "Ops Department" : "client";
+  const message = value.startsWith("sent")
+    ? `Condition report sent to ${label}.`
+    : value.startsWith("failed")
+      ? `Condition report email to ${label} failed. Check email settings and try again.`
+      : `Condition report was not sent to ${label} because email delivery is not configured.`;
+  const tone = value.startsWith("sent") ? "border-green-200 bg-green-50 text-green-900" : value.startsWith("failed") ? "border-red-200 bg-red-50 text-red-900" : "border-amber-200 bg-amber-50 text-amber-950";
+  return <p className={`rounded-md border px-4 py-3 text-sm font-medium ${tone}`}>{message}</p>;
+}
+
+function reportPhaseFromForm(value: FormDataEntryValue | null): ReportInspectionPhase {
+  const phase = String(value ?? "");
+  if (phase === "pre") return "PRE_INSPECTION";
+  if (phase === "post") return "POST_INSPECTION";
+  return "COMBINED";
+}
+
+function reportPhaseLabel(phase: ReportInspectionPhase) {
+  if (phase === "PRE_INSPECTION") return "Pre-Inspection Condition Report";
+  if (phase === "POST_INSPECTION") return "Post-Inspection Condition Report";
+  return "Final Condition Report";
+}
+
+function reportPhaseFilename(phase: ReportInspectionPhase) {
+  if (phase === "PRE_INSPECTION") return "pre-inspection-condition-report";
+  if (phase === "POST_INSPECTION") return "post-inspection-condition-report";
+  return "final-condition-report";
+}
 function optional(value: FormDataEntryValue | null) {
   const stringValue = String(value ?? "").trim();
   return stringValue.length ? stringValue : null;
@@ -978,9 +1129,21 @@ function numberOrNull(value: FormDataEntryValue | null) {
   const parsed = Number(value);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
-function dateInput(value?: Date | null) {
-  if (!value) return "";
-  return value.toISOString().slice(0, 10);
+function conditionActionSummary(
+  scores: {
+    category: string;
+    inspectionPhase?: string | null;
+    recommendedAction?: string | null;
+  }[]
+) {
+  return scores
+    .filter((score) => score.recommendedAction?.trim())
+    .map((score) => ({
+      category: score.category,
+      action: score.recommendedAction?.trim() ?? "",
+      phase: score.inspectionPhase === "PRE_INSPECTION" ? "Pre-inspection" : "Post-inspection"
+    }))
+    .sort((a, b) => a.phase.localeCompare(b.phase) || a.category.localeCompare(b.category));
 }
 function dateTimeFromDateAndTime(dateValue: FormDataEntryValue | null, timeValue: FormDataEntryValue | null) {
   const date = String(dateValue ?? "");
@@ -1008,20 +1171,64 @@ function clampScore(value: number) {
 function parseScoreStep(value?: string) {
   return normalizeScoreStep(value ?? "0.0", "0.0");
 }
+function nextConditionScoringStep(scores: { category: string; score: number; notApplicable?: boolean | null }[]) {
+  const scoreMap = new Map(scores.map((score) => [score.category, score]));
+  const nextCategoryIndex = conditionCategories.findIndex((category) => {
+    const score = scoreMap.get(category);
+    return !(score && (score.notApplicable || (Number.isFinite(score.score) && score.score >= 1 && score.score <= 10)));
+  });
+  return nextCategoryIndex >= 0 ? `${nextCategoryIndex}.0` : String(conditionCategories.length);
+}
+function nextScoreStepValue(value: string) {
+  if (!value.includes(".")) return value;
+  const [categoryValue, microValue] = value.split(".");
+  const category = clampStepNumber(categoryValue, conditionCategories.length);
+  const micro = clampStepNumber(microValue, 6);
+  if (micro < 6) return `${category}.${micro + 1}`;
+  if (category < conditionCategories.length - 1) return `${category + 1}.0`;
+  return String(conditionCategories.length);
+}
+function nextCategoryScoreStep(currentCategory: string) {
+  const currentIndex = conditionCategories.indexOf(currentCategory as (typeof conditionCategories)[number]);
+  if (currentIndex >= 0 && currentIndex < conditionCategories.length - 1) return `${currentIndex + 1}.0`;
+  return String(conditionCategories.length);
+}
 function conditionPhotoStep(value: string) {
   const category = clampStepNumber(String(value).split(".")[0] ?? "0", conditionCategories.length - 1);
-  return `${category}.3`;
+  return `${category}.4`;
 }
 function normalizeScoreStep(value: FormDataEntryValue | null, fallback: string) {
   const raw = String(value ?? fallback);
   if (raw.includes(".")) {
     const [categoryValue, microValue] = raw.split(".");
     const category = clampStepNumber(categoryValue, conditionCategories.length);
-    const micro = clampStepNumber(microValue, 5);
+    const micro = clampStepNumber(microValue, 6);
     return `${category}.${micro}`;
   }
   const category = clampStepNumber(raw, conditionCategories.length);
   return category >= conditionCategories.length ? String(conditionCategories.length) : `${category}.0`;
+}
+function normalizeInspectionPhase(value?: FormDataEntryValue | string | null) {
+  const raw = String(value ?? "").trim().toLowerCase();
+  return raw === "pre" || raw === "pre_inspection" || raw === "PRE_INSPECTION".toLowerCase() ? "PRE_INSPECTION" : "POST_INSPECTION";
+}
+function scoreInspectionPhase(score: { inspectionPhase?: string | null }) {
+  return score.inspectionPhase ?? "POST_INSPECTION";
+}
+function scoresForPhase<T extends { inspectionPhase?: string | null }>(scores: T[], inspectionPhase: "PRE_INSPECTION" | "POST_INSPECTION") {
+  return scores.filter((score) => scoreInspectionPhase(score) === inspectionPhase);
+}
+function normalizeJetGlowRecommendedServiceType(value?: string | null) {
+  const normalized = String(value ?? "").trim().toLowerCase();
+  const directMatch = jetGlowRecommendedServiceTypes.find((service) => service.toLowerCase() === normalized);
+  if (directMatch) return directMatch;
+  if (normalized.includes("orbit")) return "Jetglow Orbit";
+  if (normalized.includes("reset")) return "JetGlow Reset";
+  if (normalized.includes("armor") || normalized.includes("ceramic")) return "JetGlow Armor";
+  if (normalized.includes("maintain") || normalized.includes("spray ceramic")) return "JetGlow Maintain";
+  if (normalized.includes("clarity") || normalized.includes("window")) return "JetGlow Clarity";
+  if (normalized.includes("turn") || normalized.includes("quick")) return "JetGlow Turn";
+  return "Jetglow Orbit";
 }
 function clampStepNumber(value: string, max: number) {
   const parsed = Number(value);

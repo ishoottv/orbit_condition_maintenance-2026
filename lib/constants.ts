@@ -27,7 +27,6 @@ export const serviceCategories = [
   "DEICE_BOOT_CARE",
   "PRE_SALE_DETAIL",
   "POST_TRIP_CLEANUP",
-  "AIRSHOW_DISPLAY_PREP",
   "CONDITION_INSPECTION_ONLY",
   "CUSTOM"
 ] as const;
@@ -47,7 +46,6 @@ export const serviceCategoryLabels: Record<(typeof serviceCategories)[number], s
   DEICE_BOOT_CARE: "De-Ice Boot Care",
   PRE_SALE_DETAIL: "Pre-Sale Detail",
   POST_TRIP_CLEANUP: "Post-Trip Cleanup",
-  AIRSHOW_DISPLAY_PREP: "Airshow / Display Prep",
   CONDITION_INSPECTION_ONLY: "Condition Inspection Only",
   CUSTOM: "Custom Service"
 };
@@ -90,10 +88,24 @@ export const serviceTypes = [
   "CLARITY Service"
 ] as const;
 
+export const jetGlowRecommendedServiceTypes = [
+  "Jetglow Orbit",
+  "JetGlow Reset",
+  "JetGlow Armor",
+  "JetGlow Maintain",
+  "JetGlow Clarity",
+  "JetGlow Turn"
+] as const;
+
 export const jobStatuses = ["DRAFT", "PENDING_CLIENT_APPROVAL", "CHANGE_REQUESTED", "SCHEDULED", "IN_PROGRESS", "COMPLETED", "REPORT_SENT", "CANCELED"] as const;
 export const emailStatuses = ["NOT_SENT", "SENT", "FAILED"] as const;
 export const recommendationPriorities = ["LOW", "MEDIUM", "HIGH", "URGENT"] as const;
 export const recommendationStatuses = ["OPEN", "APPROVED", "DECLINED", "COMPLETED"] as const;
+export const conditionInspectionPhases = ["PRE_INSPECTION", "POST_INSPECTION"] as const;
+export const conditionInspectionPhaseLabels: Record<(typeof conditionInspectionPhases)[number], string> = {
+  PRE_INSPECTION: "Pre-Inspection",
+  POST_INSPECTION: "Post-Inspection"
+};
 export const photoStages = ["BEFORE", "DURING", "AFTER", "CONCERN"] as const;
 export const photoCategories = [
   "Exterior",
@@ -134,6 +146,196 @@ export const conditionCategoryInstructions: Record<(typeof conditionCategories)[
   "De-ice boots": "Score boot cleanliness, staining, oxidation, cracking, and appearance.",
   "Gear wells": "Score grease, dirt, hydraulic residue, staining, and general cleanliness.",
   "Final Review": "Review all scores, notes, and uploaded photos before completing the condition documentation."
+};
+
+export const conditionChecklistOptions: Record<(typeof conditionCategories)[number], string[]> = {
+  "Exterior paint": [
+    "Gloss is strong",
+    "Reduced gloss",
+    "Dull / chalky finish",
+    "Oxidation present",
+    "Heavy oxidation present",
+    "Fading present",
+    "Uneven shine",
+    "Light swirl marks",
+    "Heavy swirl marks",
+    "Fine scratches",
+    "Deep scratches",
+    "Scuffs",
+    "Paint chips",
+    "Paint cracking",
+    "Paint peeling / flaking",
+    "Previous touch-up visible",
+    "Water spotting",
+    "Staining present",
+    "Possible corrosion concern",
+    "Paint needs reconditioning",
+    "Do not polish until reviewed"
+  ],
+  "Bugs/carbon/oil contamination": [
+    "Light bug residue",
+    "Heavy bug buildup",
+    "Carbon staining",
+    "Exhaust staining",
+    "Oil residue",
+    "Oil streaking",
+    "Grease buildup",
+    "Hydraulic fluid residue",
+    "Fuel staining",
+    "Belly contamination",
+    "Embedded grime",
+    "Staining requires chemical treatment",
+    "Possible fluid leak residue",
+    "Maintenance review recommended",
+    "Photograph before cleaning"
+  ],
+  "Leading edges": [
+    "Leading edges clean",
+    "Bug buildup present",
+    "Impact marks",
+    "Paint chips",
+    "Leading edge erosion",
+    "Oxidation present",
+    "Staining present",
+    "Bare metal exposed",
+    "Scuffs present",
+    "Scratches present",
+    "Needs focused cleaning",
+    "Needs polish / reconditioning",
+    "Possible coating wear",
+    "Maintenance review recommended"
+  ],
+  Brightwork: [
+    "Brightwork has strong shine",
+    "Light haze",
+    "Heavy haze",
+    "Oxidation present",
+    "Heavy oxidation present",
+    "Water spotting",
+    "Staining present",
+    "Pitting visible",
+    "Scratches visible",
+    "Uneven polish",
+    "Cloudy reflection",
+    "Needs touch-up polish",
+    "Needs full brightwork polish",
+    "Possible metal damage",
+    "Do not polish until reviewed"
+  ],
+  "Acrylic windows": [
+    "Good clarity",
+    "Light haze",
+    "Heavy haze",
+    "Fine scratches",
+    "Deep scratches",
+    "Crazing visible",
+    "Distortion visible",
+    "Cloudy appearance",
+    "Water spots",
+    "Bug residue",
+    "Interior smudging",
+    "Exterior scratching",
+    "Poor visibility concern",
+    "Cleaning only recommended",
+    "Restoration recommended",
+    "Replacement / maintenance review recommended"
+  ],
+  "Interior cabin": [
+    "Cabin presents well",
+    "Dust present",
+    "Fingerprints present",
+    "Smudges on trim",
+    "Sidewall marks",
+    "Table marks",
+    "Panel marks",
+    "Trash / debris present",
+    "Odor present",
+    "Staining present",
+    "High-touch areas need cleaning",
+    "Deep cleaning recommended",
+    "Damage or wear noted",
+    "Photo documentation recommended"
+  ],
+  Leather: [
+    "Leather in good condition",
+    "Light soiling",
+    "Heavy soiling",
+    "Dye transfer",
+    "Staining present",
+    "Creasing present",
+    "Dry leather",
+    "Worn bolsters",
+    "Scuffs present",
+    "Cracking visible",
+    "Seatbelt staining",
+    "Conditioning recommended",
+    "Deep clean recommended",
+    "Repair / upholstery review recommended"
+  ],
+  Carpet: [
+    "Carpet presents well",
+    "Light debris",
+    "Heavy debris",
+    "Spot staining",
+    "Heavy staining",
+    "Traffic wear",
+    "Mat staining",
+    "Ground-in dirt",
+    "Moisture concern",
+    "Odor present",
+    "Vacuum only needed",
+    "Spot extraction recommended",
+    "Full extraction recommended",
+    "Replacement / maintenance review recommended"
+  ],
+  "Lav/galley": [
+    "Presents well",
+    "Fingerprints present",
+    "Surface residue",
+    "Water spots",
+    "Spills present",
+    "Odor present",
+    "Trash / debris",
+    "Cabinet smudges",
+    "Lavatory residue",
+    "Galley residue",
+    "Disinfection recommended",
+    "Deep cleaning recommended",
+    "Restocking needed",
+    "Maintenance review recommended"
+  ],
+  "De-ice boots": [
+    "Boots present well",
+    "Light staining",
+    "Heavy staining",
+    "Oxidation present",
+    "Dull appearance",
+    "Surface grime",
+    "Bug residue",
+    "Cracking visible",
+    "Boot wear visible",
+    "Edge lifting concern",
+    "Cleaning recommended",
+    "Protection recommended",
+    "Maintenance review recommended",
+    "Do not treat until reviewed"
+  ],
+  "Gear wells": [
+    "Gear wells present well",
+    "Light dirt",
+    "Heavy dirt",
+    "Grease buildup",
+    "Oil residue",
+    "Hydraulic fluid residue",
+    "Brake dust",
+    "Staining present",
+    "Corrosion concern",
+    "Possible leak residue",
+    "Degreasing recommended",
+    "Detail cleaning recommended",
+    "Maintenance review recommended",
+    "Photograph before cleaning"
+  ]
 };
 
 export const reportDisclaimer =

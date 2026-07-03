@@ -18,7 +18,7 @@ Phase 1 internal MVP for documenting aircraft condition before, during, and afte
 - Google sign-in through Supabase Auth with admin approval for unknown users
 - Role-aware access for Admin, Technician, and Client Viewer users
 - Actionable Admin/Technician dashboard with clickable metrics, quick actions, approval queues, scheduled visits, in-progress work, recommendations, and upcoming services
-- Clickable Upcoming Recommended Services workflow with due-soon filters and Propose Service Visit actions
+- Clickable Service Updates workflow with due-soon filters and Propose Service Visit actions
 - Client management with aircraft assignments and service history
 - Aircraft profiles with program type, coating status, service dates, condition history, and Jobber placeholders
 - Aircraft type/manufacturer/model lookup dropdowns powered by the `aircraft_models` CSV import table
@@ -52,6 +52,30 @@ cp .env.example .env.local
 3. Start a local Supabase project or create a hosted Supabase project.
 
 4. Set `DATABASE_URL`, `DIRECT_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `SUPABASE_STORAGE_BUCKET`.
+
+### Database Environment Variables
+
+JetGlow Orbit requires two PostgreSQL connection strings:
+
+- `DATABASE_URL`: used by the Prisma Client and app runtime.
+- `DIRECT_URL`: used by Prisma migrations and `prisma db push` when connecting directly to Supabase Postgres.
+
+For local development, add both values to `.env.local` along with the Supabase Auth and Storage variables. Do not commit `.env.local` or any file containing real secrets.
+
+When running Prisma commands locally, make sure the shell running the command has the same values available. If your local Prisma command does not read `.env.local` automatically, either export the variables before running the command or keep an uncommitted local `.env` with the same database values.
+
+In Vercel production, add both `DATABASE_URL` and `DIRECT_URL` in:
+
+```text
+Vercel Project Settings -> Environment Variables
+```
+
+Use the appropriate Supabase connection strings for the environment. Keep production, preview, and local database credentials separate when possible.
+
+Troubleshooting:
+
+- If `npm run db:push` fails with `DIRECT_URL` missing, check `.env.local`, your shell exports, or your hosting environment variables.
+- If `npm run db:seed` fails with `DATABASE_URL` missing, check `.env.local`, your shell exports, or your hosting environment variables.
 
 5. Create the storage bucket:
 
@@ -178,20 +202,60 @@ Aircraft relationship fields:
 - `recommendedServiceIntervalDays`
 - `recommendedServiceType`
 - `nextRecommendedServiceDate`
+- `nextServiceCalculationSource`: AIRCRAFT_ROTATION, SERVICE_CATEGORY_SUGGESTION, MANUAL_OVERRIDE, or program-specific source labels
+- `nextServiceOverrideEnabled`
+- `nextServiceOverrideReason`
+- `aircraftRotationIntervalDays`
+- `aircraftRotationSuggestedDate`
+- `serviceCategorySuggestedIntervalDays`
+- `serviceCategorySuggestedDate`
 
 Service visit classification fields:
 
 - `serviceVisitType`: Individual Service, Program Visit, Follow-Up Service, Inspection Only, Warranty / Touch-Up
-- `serviceCategory`: Exterior Wash, Interior Refresh, Full Interior Detail, Full Exterior Detail, Paint Decontamination, Paint Correction / Polish, Ceramic Coating, Brightwork Polishing, Window Cleaning, Window Restoration / Clarity, Gear Well Cleaning, De-Ice Boot Care, Pre-Sale Detail, Post-Trip Cleanup, Airshow / Display Prep, Condition Inspection Only, Custom Service
+- `serviceCategory`: Exterior Wash, Interior Refresh, Full Interior Detail, Full Exterior Detail, Paint Decontamination, Paint Correction / Polish, Ceramic Coating, Brightwork Polishing, Window Cleaning, Window Restoration / Clarity, Gear Well Cleaning, De-Ice Boot Care, Pre-Sale Detail, Post-Trip Cleanup, Condition Inspection Only, Custom Service
+
+Recommended Next Service uses this priority order:
+
+1. Manual override/custom date selected by Admin/Technician.
+2. Aircraft/program rotation.
+3. Service category suggestion only when staff explicitly selects it.
+4. If aircraft rotation cannot be calculated, staff must choose a custom date or leave follow-up uncreated.
+
+Aircraft/program rotation is the primary recommendation. Service category timing is a secondary suggestion shown on the Complete Service screen, but it does not auto-apply or override aircraft rotation.
 
 When staff complete a service visit, Orbit:
 
 1. Marks the visit completed and keeps it in the aircraft service history.
 2. Updates `Aircraft.lastServiceDate`.
-3. Calculates a suggested recommended service interval from aircraft type, usage, hangar status, program, and service category.
-4. Sets `Aircraft.nextRecommendedServiceDate` and `Aircraft.recommendedServiceType`.
-5. Generates the normal JetGlow condition report record.
-6. Lets Admin/Technician create a client-visible follow-up recommendation by default, with optional internal notes and overrideable date/type/priority.
+3. Shows `Aircraft Rotation: [interval days] - [calculated date]`.
+4. Shows `Service-Specific Suggestion: [interval days] - [calculated date]` when the service category has a suggestion.
+5. Lets staff choose `Use Aircraft Rotation`, `Use Service Suggestion`, or `Choose Custom Date`.
+6. Sets `Aircraft.nextRecommendedServiceDate`, `Aircraft.recommendedServiceIntervalDays`, `Aircraft.recommendedServiceType`, and calculation-source fields from the selected option.
+7. Generates the normal JetGlow condition report record.
+8. Lets Admin/Technician create a client-visible follow-up recommendation by default, with optional internal notes and overrideable date/type/priority.
+
+Current aircraft/program rotation rules:
+
+- ORBIT: 30 days.
+- MAINTAIN: 90 days for all aircraft types.
+- ARMOR: 180 days.
+- RESET: 365 days.
+- CLARITY: 180 days.
+- Non-program Single Engine: 180 days standard/hangared, 90 days high-use or outdoor.
+- Non-program Twin Engine: 180 days standard/hangared, 90 days high-use, charter, business, or flight department.
+- Non-program Turboprop: 180 days standard/hangared, charter, business, or flight department; 90 days high-use.
+- Non-program Jet: 180 days standard/hangared, 90 days high-use, 60 days charter, business, or flight department.
+- Non-program Helicopter: 180 days standard/hangared, 90 days high-use, EMS, utility, outdoor, or commercial.
+
+Current service-specific suggestions:
+
+- Exterior Wash: 30 days.
+- Interior Refresh: 60 days.
+- Full Interior Detail, Full Exterior Detail, Paint Decontamination, Paint Correction / Polish, Ceramic Coating, Window Restoration / CLARITY: 365 days.
+- Brightwork Polishing, Gear Well Cleaning, De-Ice Boot Care: 90 days.
+- Window Cleaning: 30 days.
+- Pre-Sale Detail, Post-Trip Cleanup, Condition Inspection Only, and Custom Service require staff selection/manual date if used for follow-up.
 
 Client-facing language uses `Recommended Next Service` and the wording:
 
@@ -220,22 +284,43 @@ Email delivery is optional in Phase 1. If `EMAIL_PROVIDER`/`RESEND_API_KEY` are 
 
 Technician condition documentation uses a one-task-at-a-time wizard on the service visit detail page.
 
-Condition scoring is optimized for iPhone field use. Each screen asks the technician to complete only one task: guidance, score, notes, photos, recommended action, or review. This keeps scrolling minimal and allows technicians to move through the aircraft with large tap targets and a simple Next-based workflow.
+Condition scoring is optimized for iPhone field use. Each screen asks the technician to complete only one task: guidance, score, condition checkboxes, notes, photos, recommended action, or review. This keeps scrolling minimal and allows technicians to move through the aircraft with large tap targets and a simple Next-based workflow.
 
 - The service visit page shows `Condition Scoring: X of 11 categories completed`.
 - Staff click `Start Condition Scoring` or `Continue Condition Scoring`.
-- Each category has six micro-steps: guidance, score, notes, photos, recommended action, and category review.
+- Each category has seven micro-steps: guidance, score, condition checkboxes, notes, photos, recommended action, and category review.
 - The Score screen shows only large 1-10 buttons and N/A.
+- The Condition Checkboxes screen shows large selectable chips for observed findings. Technicians can select multiple client-facing checklist items, see common options first, and use `Show More Options` for longer lists.
 - The Notes screen shows only one client-facing notes field.
 - The Photos screen shows only score-specific supporting photo upload and thumbnails for that category.
-- The Recommended Action screen uses large choice buttons with an optional custom recommendation field.
+- The Recommended Action screen uses large choice buttons with an optional custom recommended action field.
 - `Previous`, `Save Progress`, and `Next` actions are large, mobile-friendly controls fixed at the bottom of the wizard card.
 - `Next` saves the current micro-step before moving forward.
 - `Save Progress` saves the current micro-step without advancing.
 - Categories can be marked `Not Applicable`; N/A categories do not require a score and appear as `N/A` in final review, the client portal, and the PDF report.
-- The final review step summarizes every category, score or N/A status, notes, recommended action, and uploaded photo count. Technicians can edit any category from final review.
+- The final review step summarizes every category, score or N/A status, selected checklist items, notes, recommended action, and uploaded photo count. Technicians can edit any category from final review.
 - Condition scores and score notes are always client-facing. Internal-only controls still exist for general photos, recommendations, and internal service notes where appropriate.
 - Supporting photos uploaded under a condition score remain client-facing by default and stay tied to the ConditionScore, ServiceVisit, and Aircraft records.
+
+### Pre/Post Inspection Reports
+
+Each service visit supports two separate condition scoring lanes:
+
+- `Pre-Inspection Condition Report` documents the aircraft before JetGlow service begins.
+- `Post-Inspection Condition Report` documents the aircraft after JetGlow service is completed.
+- Pre and post scores use the same scoring wizard and categories, but save as separate `ConditionScore` records by `inspectionPhase`.
+- Score-specific photos stay tied to the score they were uploaded under, so pre-inspection photos remain with the pre report and post-inspection photos remain with the post report.
+- PDF downloads support `?phase=pre` and `?phase=post`. Existing report links default to the post-inspection report.
+
+## Recommendation Types
+
+JetGlow Orbit separates report language from formal follow-up work so the Recommendations page stays clean.
+
+- `Condition Recommended Actions` are selected or entered during condition scoring. They are tied to a specific `ConditionScore` category, are client-facing by default, and appear under that category in condition reports. They do not automatically create open `Recommendation` records.
+- `Formal Follow-Up Recommendations` are created only when staff checks `Create Follow-Up Recommendation` while completing a service visit. These create actual `Recommendation` records and appear on the Recommendations page and in Service Updates when they have due dates.
+- `Aircraft Recommended Next Service` comes from `Aircraft.nextRecommendedServiceDate` and `Aircraft.recommendedServiceType`. It displays as an aircraft-level service reminder/update, but it is not the same thing as an open `Recommendation` record unless staff creates one.
+
+On the Complete Service screen, JetGlow shows a summary of condition-level recommended actions from scoring so staff can decide whether to create one clean formal follow-up recommendation with a service type, follow-up date, priority, client-facing summary, internal notes, and client-visible setting.
 
 ## Mobile Field Experience
 
@@ -254,10 +339,10 @@ JetGlow Orbit remains a Next.js web app, but the staff experience is now mobile-
 - Lists remain card-based at mobile widths. Desktop table/card density is preserved for larger screens.
 - PWA metadata includes a web manifest, theme color, viewport-fit cover, and Apple mobile web app capability for home-screen use.
 
-## Upcoming Recommended Services
+## Service Updates
 
-- The dashboard `Upcoming services` metric and `Upcoming Recommended Services` panel link to `/recommendations?filter=upcoming`.
-- The staff navigation includes `Upcoming Services`, which opens the same filtered worklist.
+- The dashboard `Service updates` metric and Service Updates panel link to `/recommendations?filter=upcoming`.
+- The staff navigation includes `Service Updates`, which opens the same filtered worklist.
 - Phase 1 defines upcoming as aircraft `nextRecommendedServiceDate` due today through the next 30 days, plus open recommendations due today through the next 30 days.
 - Staff filters include Upcoming, Overdue, Due in 7 days, Due in 30 days, and All open recommendations.
 - Each upcoming row shows the aircraft thumbnail/title, client, program, last service date, due date, recommended service type, priority/status, and recommendation summary when available.
@@ -278,7 +363,7 @@ Clickable metric cards:
 - `In progress visits` -> `/service-visits?filter=in-progress`
 - `Completed reports` -> `/reports`
 - `Open recommendations` -> `/recommendations?filter=open`
-- `Upcoming services` -> `/recommendations?filter=upcoming`
+- `Service updates` -> `/recommendations?filter=upcoming`
 - `Overdue services` -> `/recommendations?filter=overdue`
 
 Quick actions:
@@ -287,7 +372,7 @@ Quick actions:
 - Add Client
 - Propose Service Visit
 - View Calendar
-- Upcoming Services
+- Service Updates
 - Open Recommendations
 - Reports
 
@@ -296,7 +381,7 @@ Dashboard work panels:
 - Service Approvals Needed
 - Scheduled Visits
 - In Progress Visits
-- Upcoming Recommended Services
+- Service Updates
 - Open Recommendations
 
 Supported service visit filters:

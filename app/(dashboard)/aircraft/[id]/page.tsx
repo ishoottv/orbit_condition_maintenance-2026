@@ -13,7 +13,7 @@ export default async function AircraftDetailPage({ params }: { params: Promise<{
     where: { id },
     include: {
       client: true,
-      serviceVisits: { orderBy: { date: "desc" }, include: { technician: true, conditionScores: true } },
+      serviceVisits: { orderBy: { date: "desc" }, include: { technician: true, conditionScores: { where: { inspectionPhase: "POST_INSPECTION" } } } },
       recommendations: { orderBy: [{ status: "asc" }, { dueDate: "asc" }] }
     }
   });
@@ -104,6 +104,11 @@ export default async function AircraftDetailPage({ params }: { params: Promise<{
                   <p className="text-sm text-zinc-600">
                     {formatStatus(visit.status)} {average ? `- Average score ${average}/10` : ""}
                   </p>
+                  {visit.conditionScores.some((score) => checklistItems(score.conditionChecklistItems).length) ? (
+                    <p className="mt-1 text-sm text-zinc-600">
+                      Observed: {visit.conditionScores.flatMap((score) => checklistItems(score.conditionChecklistItems)).slice(0, 8).join(", ")}
+                    </p>
+                  ) : null}
                 </a>
               );
               })
@@ -180,4 +185,8 @@ function Row({ label, value }: { label: string; value?: string | null }) {
       <dd className="mt-1 text-zinc-800">{value || "Not set"}</dd>
     </div>
   );
+}
+
+function checklistItems(value: unknown) {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string" && item.trim().length > 0) : [];
 }

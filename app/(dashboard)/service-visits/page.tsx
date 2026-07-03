@@ -21,7 +21,7 @@ export default async function ServiceVisitsPage({ searchParams }: { searchParams
     prisma.serviceVisit.findMany({
       where,
       orderBy: { date: "desc" },
-      include: { aircraft: true, client: true, technician: true, photos: true, conditionScores: true, reports: true }
+      include: { aircraft: true, client: true, technician: true, photos: true, conditionScores: { where: { inspectionPhase: "POST_INSPECTION" } }, reports: true }
     }),
     prisma.serviceVisit.count({ where: { archivedAt: null, deletedAt: null, status: { in: ["PENDING_CLIENT_APPROVAL", "CHANGE_REQUESTED", "SCHEDULED", "DRAFT"] } } }),
     prisma.serviceVisit.count({ where: { archivedAt: null, deletedAt: null, status: "COMPLETED" } }),

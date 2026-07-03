@@ -322,6 +322,8 @@ const calendarEvents = [
 mergePersistedRows("serviceVisit", serviceVisits);
 mergePersistedRows("conditionScore", conditionScores);
 mergePersistedRows("photo", photos);
+mergePersistedRows("recommendation", recommendations);
+mergePersistedRows("report", reports);
 mergePersistedRows("calendarEvent", calendarEvents);
 
 function slug(value: string) {
@@ -351,9 +353,9 @@ function mergePersistedRows(modelName: string, table: AnyRecord[]) {
 }
 
 function persistDemoRows(modelName: string, table: AnyRecord[]) {
-  if (!["aircraft", "serviceVisit", "conditionScore", "photo", "calendarEvent", "aircraftModel"].includes(modelName)) return;
+  if (!["aircraft", "serviceVisit", "conditionScore", "photo", "recommendation", "report", "calendarEvent", "aircraftModel"].includes(modelName)) return;
   if (process.env.VERCEL || process.env.NODE_ENV === "production") return;
-  const generatedRows = table.filter((row) => shouldPersistDemoRow(modelName, row));
+  const generatedRows = table.filter(() => shouldPersistDemoRow(modelName));
   const filePath = persistedDemoPath(modelName);
   try {
     mkdirSync(path.dirname(filePath), { recursive: true });
@@ -363,12 +365,14 @@ function persistDemoRows(modelName: string, table: AnyRecord[]) {
   }
 }
 
-function shouldPersistDemoRow(modelName: string, row: AnyRecord) {
-  if (modelName === "aircraft") return String(row.id).startsWith("aircraft-");
-  if (modelName === "serviceVisit") return String(row.id).startsWith("serviceVisit-");
-  if (modelName === "conditionScore") return String(row.serviceVisitId).startsWith("serviceVisit-");
-  if (modelName === "photo") return String(row.id).startsWith("photo-") && !["photo-1", "photo-2", "photo-3"].includes(String(row.id));
-  if (modelName === "calendarEvent") return String(row.serviceVisitId).startsWith("serviceVisit-");
+function shouldPersistDemoRow(modelName: string) {
+  if (modelName === "aircraft") return true;
+  if (modelName === "serviceVisit") return true;
+  if (modelName === "conditionScore") return true;
+  if (modelName === "photo") return true;
+  if (modelName === "recommendation") return true;
+  if (modelName === "report") return true;
+  if (modelName === "calendarEvent") return true;
   if (modelName === "aircraftModel") return true;
   return false;
 }
@@ -378,6 +382,10 @@ function reviveDates(_key: string, value: unknown) {
   return value;
 }
 
+function conditionScorePhase(record: AnyRecord) {
+  return record.inspectionPhase ?? "POST_INSPECTION";
+}
+
 function whereMatch(record: AnyRecord, where?: AnyRecord): boolean {
   if (!where) return true;
   return Object.entries(where).every(([key, value]) => {
@@ -385,6 +393,11 @@ function whereMatch(record: AnyRecord, where?: AnyRecord): boolean {
       const compound = value as AnyRecord;
       return record.serviceVisitId === compound.serviceVisitId && record.category === compound.category;
     }
+    if (key === "serviceVisitId_inspectionPhase_category" && value && typeof value === "object") {
+      const compound = value as AnyRecord;
+      return record.serviceVisitId === compound.serviceVisitId && conditionScorePhase(record) === compound.inspectionPhase && record.category === compound.category;
+    }
+    if (key === "inspectionPhase") return conditionScorePhase(record) === value;
     if (value === null) return record[key] == null;
     if (value && typeof value === "object" && "in" in value) return value.in.includes(record[key]);
     if (value && typeof value === "object" && "not" in value) return value.not === null ? record[key] != null : record[key] !== value.not;
@@ -461,7 +474,7 @@ function model(name: string) {
     },
     findUnique: async (args: AnyRecord) => {
       const where = args.where ?? {};
-      const row = table.find((item) => Object.entries(where).every(([key, value]) => item[key] === value));
+      const row = table.find((item) => whereMatch(item, where));
       return row ? attach(row, args.include) : null;
     },
     findUniqueOrThrow: async (args: AnyRecord) => {

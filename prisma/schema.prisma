@@ -116,6 +116,11 @@ enum RecommendationStatus {
   COMPLETED
 }
 
+enum ConditionInspectionPhase {
+  PRE_INSPECTION
+  POST_INSPECTION
+}
+
 model User {
   id             String         @id @default(cuid())
   supabaseUserId String?        @unique
@@ -169,6 +174,13 @@ model Aircraft {
   recommendedServiceIntervalDays Int?
   recommendedServiceType     String?
   recommendationOverride     Boolean          @default(false)
+  nextServiceCalculationSource String?
+  nextServiceOverrideEnabled Boolean          @default(false)
+  nextServiceOverrideReason  String?
+  serviceCategorySuggestedIntervalDays Int?
+  serviceCategorySuggestedDate DateTime?
+  aircraftRotationIntervalDays Int?
+  aircraftRotationSuggestedDate DateTime?
   notes                      String?
   aircraftImageUrl           String?
   aircraftImagePath          String?
@@ -277,9 +289,11 @@ model ConditionScore {
   serviceVisit      ServiceVisit @relation(fields: [serviceVisitId], references: [id], onDelete: Cascade)
   aircraftId        String
   aircraft          Aircraft     @relation(fields: [aircraftId], references: [id], onDelete: Cascade)
+  inspectionPhase   ConditionInspectionPhase @default(POST_INSPECTION)
   category          String
   score             Int
   notApplicable     Boolean      @default(false)
+  conditionChecklistItems Json?
   technicianNotes   String?
   recommendedAction String?
   clientVisible     Boolean      @default(true)
@@ -287,7 +301,7 @@ model ConditionScore {
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
 
-  @@unique([serviceVisitId, category])
+  @@unique([serviceVisitId, inspectionPhase, category])
 }
 
 model Photo {

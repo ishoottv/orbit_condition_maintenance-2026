@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 
-const actionChoices = ["No action needed", "Clean / wash", "Monitor", "Recondition / polish", "Restore", "Requires review", "Custom recommendation"] as const;
+const customActionChoice = "Custom recommended action";
+const actionChoices = ["No action needed", "Clean / wash", "Monitor", "Recondition / polish", "Restore", "Requires review", customActionChoice] as const;
 
 export function RecommendedActionStep({
   formId,
@@ -14,9 +15,9 @@ export function RecommendedActionStep({
   existingAction?: string | null;
 }) {
   const isKnownAction = actionChoices.includes(existingAction as (typeof actionChoices)[number]);
-  const initialChoice = existingAction && isKnownAction ? existingAction : existingAction ? "Custom recommendation" : "";
+  const initialChoice = existingAction && isKnownAction ? existingAction : existingAction ? customActionChoice : "";
   const [selectedChoice, setSelectedChoice] = useState(initialChoice);
-  const showCustom = selectedChoice === "Custom recommendation";
+  const showCustom = selectedChoice === customActionChoice;
 
   return (
     <div className="space-y-3">
@@ -41,8 +42,8 @@ export function RecommendedActionStep({
           form={formId}
           name={`${fieldKey}:customAction`}
           className="field min-h-28"
-          defaultValue={initialChoice === "Custom recommendation" ? existingAction ?? "" : ""}
-          placeholder="Custom recommendation"
+          defaultValue={initialChoice === customActionChoice ? existingAction ?? "" : ""}
+          placeholder="Custom recommended action"
         />
       ) : null}
     </div>

@@ -1,20 +1,22 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Camera, ClipboardCheck, Save } from "lucide-react";
-import { Button } from "@/components/Button";
+import { Button, ButtonLink } from "@/components/Button";
 import { DeletePhotoButton } from "@/components/DeletePhotoButton";
 import { StickyMobileActions } from "@/components/MobileFieldPrimitives";
 import { PhotoUploadForm } from "@/components/PhotoUploadForm";
 import { RecommendedActionStep } from "@/components/RecommendedActionStep";
-import { conditionCategories, conditionCategoryInstructions } from "@/lib/constants";
+import { conditionCategories, conditionCategoryInstructions, conditionChecklistOptions, conditionInspectionPhaseLabels } from "@/lib/constants";
 
-const microSteps = ["guidance", "score", "notes", "photos", "action", "review"] as const;
+const microSteps = ["guidance", "score", "checklist", "notes", "photos", "action", "review"] as const;
 
 type MicroStep = (typeof microSteps)[number];
 type ConditionScore = {
   id: string;
+  inspectionPhase?: string | null;
   category: string;
   score: number;
   notApplicable?: boolean | null;
+  conditionChecklistItems?: unknown;
   technicianNotes: string | null;
   recommendedAction: string | null;
   photos?: Array<{
@@ -32,11 +34,13 @@ export function ConditionScoreForm({
   scores,
   serviceVisitId,
   aircraftId,
+  inspectionPhase = "POST_INSPECTION",
   currentStep = "0.0"
 }: {
   action: (formData: FormData) => Promise<void>;
   serviceVisitId: string;
   aircraftId: string;
+  inspectionPhase?: string;
   currentStep?: string | number;
   scores: ConditionScore[];
 }) {
@@ -45,7 +49,7 @@ export function ConditionScoreForm({
   const step = parseWizardStep(currentStep);
   const isFinalReview = step.categoryIndex >= conditionCategories.length;
 
-  if (isFinalReview) return <FinalReview scores={scores} serviceVisitId={serviceVisitId} completedCount={completedCount} />;
+  if (isFinalReview) return <FinalReview scores={scores} serviceVisitId={serviceVisitId} completedCount={completedCount} inspectionPhase={inspectionPhase} />;
 
   const category = conditionCategories[step.categoryIndex];
   const existing = scoreMap.get(category);
@@ -53,45 +57,53 @@ export function ConditionScoreForm({
   const formId = `condition-score-wizard-${serviceVisitId.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
   const microStep = microSteps[step.microIndex];
   const title = microTitle(category, microStep);
-  const targetNext = nextStep(step.categoryIndex, step.microIndex);
+  const targetNext = microStep === "review" ? nextIncompleteStep(scoreMap, step.categoryIndex) : nextStep(step.categoryIndex, step.microIndex);
   const targetPrevious = previousStep(step.categoryIndex, step.microIndex);
 
   return (
-    <div className="card overflow-hidden">
-      <form id={formId} action={action} />
-      <input form={formId} type="hidden" name="scoreCategory" value={category} />
-      <input form={formId} type="hidden" name="microStep" value={microStep} />
-      <input form={formId} type="hidden" name="currentStep" value={formatStep(step.categoryIndex, step.microIndex)} />
-      <input form={formId} type="hidden" name={`${key}:category`} value={category} />
-      <MicroWizardHeader categoryIndex={step.categoryIndex} microIndex={step.microIndex} title={title} completedCount={completedCount} />
+    <form id={formId} action={action} className="card overflow-hidden">
+      <input type="hidden" name="inspectionPhase" value={inspectionPhase} />
+      <input type="hidden" name="scoreCategory" value={category} />
+      <input type="hidden" name="microStep" value={microStep} />
+      <input type="hidden" name="currentStep" value={formatStep(step.categoryIndex, step.microIndex)} />
+      <input type="hidden" name="targetStep" value={targetNext} />
+      <input type="hidden" name={`${key}:category`} value={category} />
+      <MicroWizardHeader categoryIndex={step.categoryIndex} microIndex={step.microIndex} title={title} completedCount={completedCount} inspectionPhase={inspectionPhase} />
 
       <div className="min-h-[430px] p-4">
         {microStep === "guidance" ? <GuidanceStep category={category} /> : null}
         {microStep === "score" ? <ScoreStep formId={formId} fieldKey={key} existing={existing} /> : null}
+        {microStep === "checklist" ? <ChecklistStep formId={formId} fieldKey={key} category={category} existing={existing} /> : null}
         {microStep === "notes" ? <NotesStep formId={formId} fieldKey={key} category={category} existing={existing} /> : null}
         {microStep === "photos" ? <PhotosStep serviceVisitId={serviceVisitId} aircraftId={aircraftId} category={category} existing={existing} /> : null}
         {microStep === "action" ? <ActionStep formId={formId} fieldKey={key} existing={existing} /> : null}
-        {microStep === "review" ? <CategoryReview category={category} existing={existing} serviceVisitId={serviceVisitId} categoryIndex={step.categoryIndex} /> : null}
+        {microStep === "review" ? <CategoryReview category={category} existing={existing} serviceVisitId={serviceVisitId} categoryIndex={step.categoryIndex} inspectionPhase={inspectionPhase} /> : null}
       </div>
 
       <StickyMobileActions className="grid gap-2 sm:grid-cols-[1fr_0.8fr_1fr]">
-        <Button form={formId} name="targetStep" value={targetPrevious} variant="secondary" className="min-h-12 gap-2" disabled={step.categoryIndex === 0 && step.microIndex === 0}>
+        <Link
+          href={`/service-visits/${serviceVisitId}?scorePhase=${phaseParam(inspectionPhase)}&scoreStep=${targetPrevious}`}
+          aria-disabled={step.categoryIndex === 0 && step.microIndex === 0}
+          className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-950 ${step.categoryIndex === 0 && step.microIndex === 0 ? "pointer-events-none opacity-60" : ""}`}
+        >
           <ArrowLeft className="h-4 w-4" />
           Previous
-        </Button>
-        <Button form={formId} name="targetStep" value={formatStep(step.categoryIndex, step.microIndex)} variant="ghost" className="min-h-12 gap-2 text-zinc-600">
+        </Link>
+        <button
+          type="submit"
+          name="saveIntent"
+          value="save-progress"
+          className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-zinc-50"
+        >
           <Save className="h-4 w-4" />
-          Save
-        </Button>
-        <Button form={formId} name="targetStep" value={targetNext} className="min-h-12 gap-2 text-base">
-          {microStep === "guidance" ? `Start ${displayCategory(category)} Score` : microStep === "review" ? "Continue" : "Next"}
+          Save Progress
+        </button>
+        <Button type="submit" className="min-h-12 gap-2 text-base">
+          {microStep === "guidance" ? `Start ${displayCategory(category)} Score` : microStep === "review" ? "Save and Next Item" : "Next"}
           <ArrowRight className="h-4 w-4" />
         </Button>
-        <Link href={`/service-visits/${serviceVisitId}`} className="inline-flex min-h-12 items-center justify-center rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 sm:col-span-3">
-          Exit and Continue Later
-        </Link>
       </StickyMobileActions>
-    </div>
+    </form>
   );
 }
 
@@ -126,6 +138,50 @@ function ScoreStep({ formId, fieldKey, existing }: { formId: string; fieldKey: s
       </label>
       <p className="rounded-md bg-zinc-50 p-3 text-sm text-zinc-600">Tap the condition score. Use N/A only when this category does not apply to the aircraft or service.</p>
     </div>
+  );
+}
+
+function ChecklistStep({ formId, fieldKey, category, existing }: { formId: string; fieldKey: string; category: string; existing?: ConditionScore }) {
+  const options = conditionChecklistOptions[category as keyof typeof conditionChecklistOptions] ?? [];
+  const selected = new Set(checklistItems(existing?.conditionChecklistItems));
+  const primaryOptions = options.slice(0, 8);
+  const moreOptions = options.slice(8);
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-md bg-zinc-50 p-4">
+        <p className="text-sm font-semibold uppercase text-zinc-500">Condition Checkboxes</p>
+        <h3 className="mt-1 text-2xl font-semibold text-zinc-950">Select all that apply.</h3>
+        <p className="mt-2 text-sm text-zinc-600">These checklist items are client-facing and help document visible findings quickly.</p>
+      </div>
+      <div className="grid gap-2">
+        {primaryOptions.map((option) => (
+          <ChecklistOption key={option} formId={formId} fieldKey={fieldKey} option={option} defaultChecked={selected.has(option)} />
+        ))}
+      </div>
+      {moreOptions.length ? (
+        <details className="rounded-md border border-zinc-200 bg-white p-3">
+          <summary className="cursor-pointer text-base font-semibold text-zinc-950">Show More Options</summary>
+          <div className="mt-3 grid gap-2">
+            {moreOptions.map((option) => (
+              <ChecklistOption key={option} formId={formId} fieldKey={fieldKey} option={option} defaultChecked={selected.has(option)} />
+            ))}
+          </div>
+        </details>
+      ) : null}
+      <p className="rounded-md bg-zinc-50 p-3 text-sm text-zinc-600">No selection is required. Tap Next when this category is ready.</p>
+    </div>
+  );
+}
+
+function ChecklistOption({ formId, fieldKey, option, defaultChecked }: { formId: string; fieldKey: string; option: string; defaultChecked: boolean }) {
+  return (
+    <label className="relative block">
+      <input form={formId} name={`${fieldKey}:checklist`} type="checkbox" value={option} className="peer sr-only" defaultChecked={defaultChecked} />
+      <span className="flex min-h-12 items-center rounded-md border border-zinc-300 bg-white px-4 py-3 text-base font-semibold text-zinc-900 transition peer-checked:border-black peer-checked:bg-black peer-checked:text-jet-gold">
+        {option}
+      </span>
+    </label>
   );
 }
 
@@ -189,34 +245,36 @@ function ActionStep({ formId, fieldKey, existing }: { formId: string; fieldKey: 
   return <RecommendedActionStep formId={formId} fieldKey={fieldKey} existingAction={existing?.recommendedAction} />;
 }
 
-function CategoryReview({ category, existing, serviceVisitId, categoryIndex }: { category: string; existing?: ConditionScore; serviceVisitId: string; categoryIndex: number }) {
+function CategoryReview({ category, existing, serviceVisitId, categoryIndex, inspectionPhase }: { category: string; existing?: ConditionScore; serviceVisitId: string; categoryIndex: number; inspectionPhase: string }) {
   return (
     <div className="space-y-4">
       <div className="rounded-md border border-zinc-200 bg-white p-4">
         <h3 className="text-xl font-semibold text-zinc-950">{displayCategory(category)} Review</h3>
         <dl className="mt-4 grid gap-3 text-sm">
           <ReviewRow label="Score" value={existing?.notApplicable ? "N/A" : existing ? `${existing.score}/10` : "Missing"} />
+          <ReviewRow label="Condition checklist" value={checklistItems(existing?.conditionChecklistItems).join(", ") || "No checklist items selected."} />
           <ReviewRow label="Notes" value={existing?.technicianNotes || "No notes entered."} />
           <ReviewRow label="Photos" value={`${existing?.photos?.length ?? 0} uploaded`} />
           <ReviewRow label="Recommended action" value={existing?.recommendedAction || "No action entered."} />
         </dl>
       </div>
       <div className="grid gap-2 sm:grid-cols-2">
-        <ReviewEdit href={`/service-visits/${serviceVisitId}?scoreStep=${formatStep(categoryIndex, 1)}`} label="Edit Score" />
-        <ReviewEdit href={`/service-visits/${serviceVisitId}?scoreStep=${formatStep(categoryIndex, 2)}`} label="Edit Notes" />
-        <ReviewEdit href={`/service-visits/${serviceVisitId}?scoreStep=${formatStep(categoryIndex, 3)}`} label="Edit Photos" />
-        <ReviewEdit href={`/service-visits/${serviceVisitId}?scoreStep=${formatStep(categoryIndex, 4)}`} label="Edit Recommended Action" />
+        <ReviewEdit href={`/service-visits/${serviceVisitId}?scorePhase=${phaseParam(inspectionPhase)}&scoreStep=${formatStep(categoryIndex, 1)}`} label="Edit Score" />
+        <ReviewEdit href={`/service-visits/${serviceVisitId}?scorePhase=${phaseParam(inspectionPhase)}&scoreStep=${formatStep(categoryIndex, 2)}`} label="Edit Checkboxes" />
+        <ReviewEdit href={`/service-visits/${serviceVisitId}?scorePhase=${phaseParam(inspectionPhase)}&scoreStep=${formatStep(categoryIndex, 3)}`} label="Edit Notes" />
+        <ReviewEdit href={`/service-visits/${serviceVisitId}?scorePhase=${phaseParam(inspectionPhase)}&scoreStep=${formatStep(categoryIndex, 4)}`} label="Edit Photos" />
+        <ReviewEdit href={`/service-visits/${serviceVisitId}?scorePhase=${phaseParam(inspectionPhase)}&scoreStep=${formatStep(categoryIndex, 5)}`} label="Edit Recommended Action" />
       </div>
     </div>
   );
 }
 
-function FinalReview({ scores, serviceVisitId, completedCount }: { scores: ConditionScore[]; serviceVisitId: string; completedCount: number }) {
+function FinalReview({ scores, serviceVisitId, completedCount, inspectionPhase }: { scores: ConditionScore[]; serviceVisitId: string; completedCount: number; inspectionPhase: string }) {
   const scoreMap = new Map(scores.map((score) => [score.category, score]));
   const readyToComplete = completedCount === conditionCategories.length;
   return (
     <div className="card overflow-hidden">
-      <MicroWizardHeader categoryIndex={conditionCategories.length} microIndex={0} title="Final Review" completedCount={completedCount} />
+      <MicroWizardHeader categoryIndex={conditionCategories.length} microIndex={0} title={`${phaseLabel(inspectionPhase)} Final Review`} completedCount={completedCount} inspectionPhase={inspectionPhase} />
       <div className="grid gap-3 p-4">
         <p className="rounded-md bg-zinc-50 p-3 text-sm text-zinc-700">{conditionCategoryInstructions["Final Review"]}</p>
         {conditionCategories.map((category, index) => {
@@ -227,9 +285,10 @@ function FinalReview({ scores, serviceVisitId, completedCount }: { scores: Condi
                 <div>
                   <h3 className="font-semibold text-zinc-950">{displayCategory(category)}</h3>
                   <p className="mt-2 text-sm text-zinc-700">{score?.notApplicable ? "N/A" : score ? `${score.score}/10` : "Missing"} - {score?.technicianNotes || "No notes entered."}</p>
+                  <p className="mt-1 text-sm text-zinc-600">{checklistItems(score?.conditionChecklistItems).join(", ") || "No checklist items selected."}</p>
                   <p className="mt-1 text-sm text-zinc-600">{score?.photos?.length ?? 0} photos - {score?.recommendedAction || "No action entered."}</p>
                 </div>
-                <Link href={`/service-visits/${serviceVisitId}?scoreStep=${formatStep(index, 5)}`} className="inline-flex min-h-11 items-center justify-center rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-950">
+                <Link href={`/service-visits/${serviceVisitId}?scorePhase=${phaseParam(inspectionPhase)}&scoreStep=${formatStep(index, 6)}`} className="inline-flex min-h-11 items-center justify-center rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-950">
                   Edit
                 </Link>
               </div>
@@ -239,15 +298,22 @@ function FinalReview({ scores, serviceVisitId, completedCount }: { scores: Condi
         {!readyToComplete ? <p className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Complete every required category with a score, or mark categories N/A.</p> : null}
       </div>
       <StickyMobileActions className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <Link href={`/service-visits/${serviceVisitId}?scoreStep=${formatStep(conditionCategories.length - 1, 5)}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-950">
+        <Link href={`/service-visits/${serviceVisitId}?scorePhase=${phaseParam(inspectionPhase)}&scoreStep=${formatStep(conditionCategories.length - 1, 6)}`} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-950">
           <ArrowLeft className="h-4 w-4" />
           Previous
         </Link>
         <span className="text-sm font-semibold text-zinc-700">{completedCount} of {conditionCategories.length} categories completed</span>
-        <Button disabled={!readyToComplete} className="min-h-12 gap-2">
-          <ClipboardCheck className="h-4 w-4" />
-          Complete
-        </Button>
+        {readyToComplete ? (
+          <ButtonLink href={`/service-visits/${serviceVisitId}`} className="min-h-12 gap-2">
+            <ClipboardCheck className="h-4 w-4" />
+            Complete
+          </ButtonLink>
+        ) : (
+          <Button disabled className="min-h-12 gap-2">
+            <ClipboardCheck className="h-4 w-4" />
+            Complete
+          </Button>
+        )}
       </StickyMobileActions>
     </div>
   );
@@ -260,13 +326,13 @@ export function conditionScoringSummary(scores: ConditionScore[]) {
   return { completed, total: conditionCategories.length, status };
 }
 
-function MicroWizardHeader({ categoryIndex, microIndex, title, completedCount }: { categoryIndex: number; microIndex: number; title: string; completedCount: number }) {
+function MicroWizardHeader({ categoryIndex, microIndex, title, completedCount, inspectionPhase }: { categoryIndex: number; microIndex: number; title: string; completedCount: number; inspectionPhase: string }) {
   const isFinal = categoryIndex >= conditionCategories.length;
   const overallPercent = Math.round((Math.min(categoryIndex, conditionCategories.length) / conditionCategories.length) * 100);
   const taskPercent = isFinal ? 100 : Math.round(((microIndex + 1) / microSteps.length) * 100);
   return (
     <div className="border-b border-zinc-200 bg-zinc-50 p-4">
-      <p className="text-sm font-semibold text-zinc-500">Overall: {isFinal ? "Final Review" : `Category ${categoryIndex + 1} of ${conditionCategories.length}`}</p>
+      <p className="text-sm font-semibold text-zinc-500">{phaseLabel(inspectionPhase)} - {isFinal ? "Final Review" : `Category ${categoryIndex + 1} of ${conditionCategories.length}`}</p>
       <h3 className="mt-2 text-2xl font-semibold text-zinc-950">{title}</h3>
       <p className="mt-1 text-sm font-semibold text-zinc-700">{isFinal ? "Review all categories" : `${displayCategory(conditionCategories[categoryIndex])}: Step ${microIndex + 1} of ${microSteps.length} - ${microLabel(microSteps[microIndex])}`}</p>
       <div className="mt-4 grid gap-2">
@@ -304,6 +370,10 @@ function ReviewEdit({ href, label }: { href: string; label: string }) {
   return <Link href={href} className="inline-flex min-h-12 items-center justify-center rounded-md border border-zinc-300 bg-white px-4 py-2 text-sm font-semibold text-zinc-950">{label}</Link>;
 }
 
+export function checklistItems(value: unknown) {
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string" && item.trim().length > 0) : [];
+}
+
 function isScoreComplete(score?: ConditionScore) {
   return Boolean(score && (score.notApplicable || (Number.isFinite(score.score) && score.score >= 1 && score.score <= 10)));
 }
@@ -324,6 +394,16 @@ function parseWizardStep(value: string | number) {
 function nextStep(categoryIndex: number, microIndex: number) {
   if (microIndex < microSteps.length - 1) return formatStep(categoryIndex, microIndex + 1);
   if (categoryIndex < conditionCategories.length - 1) return formatStep(categoryIndex + 1, 0);
+  return String(conditionCategories.length);
+}
+
+function nextIncompleteStep(scoreMap: Map<string, ConditionScore>, currentCategoryIndex: number) {
+  const afterCurrent = conditionCategories.findIndex((category, index) => index > currentCategoryIndex && !isScoreComplete(scoreMap.get(category)));
+  if (afterCurrent >= 0) return formatStep(afterCurrent, 0);
+
+  const earlierIncomplete = conditionCategories.findIndex((category, index) => index <= currentCategoryIndex && !isScoreComplete(scoreMap.get(category)));
+  if (earlierIncomplete >= 0) return formatStep(earlierIncomplete, 0);
+
   return String(conditionCategories.length);
 }
 
@@ -362,9 +442,18 @@ function displayCategory(category: string) {
   return labels[category] ?? category;
 }
 
+function phaseLabel(inspectionPhase: string) {
+  return conditionInspectionPhaseLabels[inspectionPhase as keyof typeof conditionInspectionPhaseLabels] ?? "Post-Inspection";
+}
+
+function phaseParam(inspectionPhase: string) {
+  return inspectionPhase === "PRE_INSPECTION" ? "pre" : "post";
+}
+
 function microTitle(category: string, step: MicroStep) {
   if (step === "guidance") return displayCategory(category);
   if (step === "score") return `${displayCategory(category)} Score`;
+  if (step === "checklist") return `${displayCategory(category)} Checkboxes`;
   if (step === "notes") return `${displayCategory(category)} Notes`;
   if (step === "photos") return `${displayCategory(category)} Photos`;
   if (step === "action") return `${displayCategory(category)} Recommended Action`;
@@ -375,6 +464,7 @@ function microLabel(step: MicroStep) {
   const labels: Record<MicroStep, string> = {
     guidance: "Guidance",
     score: "Score",
+    checklist: "Condition Checkboxes",
     notes: "Notes",
     photos: "Photos",
     action: "Recommended Action",

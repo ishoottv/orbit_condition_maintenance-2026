@@ -119,8 +119,7 @@ function MobileMoreMenu({
           ) : (
             <>
               <MobileMenuLink href="/clients" label="Clients" icon={Users} />
-              <MobileMenuLink href="/recommendations?filter=upcoming" label="Upcoming Services" icon={CalendarDays} />
-              <MobileMenuLink href="/recommendations" label="Recommendations" icon={Wrench} />
+              <MobileMenuLink href="/recommendations?filter=upcoming" label="Service Updates" icon={CalendarDays} />
               <MobileMenuLink href="/reports" label="Reports" icon={FileText} />
               {isAdmin ? <MobileMenuLink href="/users" label="Users" icon={UserCog} /> : null}
               {isAdmin ? <MobileMenuLink href="/aircraft-models" label="Aircraft Models" icon={Database} /> : null}
@@ -173,7 +172,7 @@ function pageTitle(pathname: string, isClientViewer: boolean) {
   if (pathname.startsWith("/aircraft")) return "Aircraft";
   if (pathname.startsWith("/service-visits")) return "Visits";
   if (pathname.startsWith("/calendar")) return "Calendar";
-  if (pathname.startsWith("/recommendations")) return "Recommendations";
+  if (pathname.startsWith("/recommendations")) return "Service Updates";
   if (pathname.startsWith("/reports")) return "Reports";
   if (pathname.startsWith("/clients")) return "Clients";
   return "Orbit";

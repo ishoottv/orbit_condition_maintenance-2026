@@ -13,7 +13,7 @@ export default async function ReportsPage() {
   const visits = await prisma.serviceVisit.findMany({
     where: { archivedAt: null, deletedAt: null, status: { in: ["COMPLETED", "REPORT_SENT"] } },
     orderBy: { date: "desc" },
-    include: { aircraft: true, client: true, reports: true, conditionScores: true, recommendations: true }
+    include: { aircraft: true, client: true, reports: true, conditionScores: { where: { inspectionPhase: "POST_INSPECTION" } }, recommendations: true }
   });
 
   return (
@@ -51,9 +51,17 @@ export default async function ReportsPage() {
                   <ButtonLink href={`/service-visits/${visit.id}`} variant="secondary">
                     View visit
                   </ButtonLink>
-                  <ButtonLink href={`/api/reports/${visit.id}/pdf`} className="gap-2">
+                  <ButtonLink href={`/api/reports/${visit.id}/pdf?phase=pre`} variant="secondary" className="gap-2">
                     <Download className="h-4 w-4" />
-                    Download PDF
+                    Pre PDF
+                  </ButtonLink>
+                  <ButtonLink href={`/api/reports/${visit.id}/pdf?phase=post`} className="gap-2">
+                    <Download className="h-4 w-4" />
+                    Post PDF
+                  </ButtonLink>
+                  <ButtonLink href={`/api/reports/${visit.id}/pdf?phase=combined`} className="gap-2">
+                    <Download className="h-4 w-4" />
+                    Final PDF
                   </ButtonLink>
                 </div>
               </article>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isDateInUpcomingFilter, normalizeUpcomingServiceFilter } from "@/lib/upcoming-services";
+import { businessDateKey, isDateInUpcomingFilter, normalizeUpcomingServiceFilter } from "@/lib/upcoming-services";
 
 const today = new Date(2026, 5, 30, 12);
 
@@ -13,6 +13,13 @@ describe("upcoming recommended service filters", () => {
   it("separates overdue from future work", () => {
     expect(isDateInUpcomingFilter(new Date(2026, 5, 29), "overdue", today)).toBe(true);
     expect(isDateInUpcomingFilter(new Date(2026, 5, 30), "overdue", today)).toBe(false);
+  });
+
+  it("uses America/Chicago business dates so due today is not overdue", () => {
+    const chicagoNow = new Date("2026-07-02T15:00:00.000Z");
+    expect(businessDateKey(chicagoNow)).toBe("2026-07-02");
+    expect(isDateInUpcomingFilter("2026-07-02", "overdue", chicagoNow)).toBe(false);
+    expect(isDateInUpcomingFilter("2026-07-01", "overdue", chicagoNow)).toBe(true);
   });
 
   it("supports 7-day and 30-day filter windows", () => {

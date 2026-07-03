@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Plane, ClipboardList, Users, Gauge, FileText, Wrench, Files, UserCog, Database } from "lucide-react";
+import { CalendarDays, Plane, ClipboardList, Users, Gauge, FileText, Files, UserCog, Database } from "lucide-react";
 import { LogoutButton } from "@/components/LogoutButton";
 import { MobileAppShell } from "@/components/MobileAppShell";
 import { requireUser } from "@/lib/auth";
@@ -10,10 +10,8 @@ const nav = [
   { href: "/clients", label: "Clients", icon: Users, roles: ["ADMIN", "TECHNICIAN"] },
   { href: "/aircraft", label: "Aircraft", icon: Plane, roles: ["ADMIN", "TECHNICIAN"] },
   { href: "/service-visits", label: "Visits", icon: ClipboardList, roles: ["ADMIN", "TECHNICIAN"] },
-  { href: "/service-visits/new", label: "Propose Visit", icon: ClipboardList, roles: ["ADMIN", "TECHNICIAN"] },
   { href: "/calendar", label: "Calendar", icon: CalendarDays, roles: ["ADMIN", "TECHNICIAN"] },
-  { href: "/recommendations?filter=upcoming", label: "Upcoming Services", icon: CalendarDays, roles: ["ADMIN", "TECHNICIAN"] },
-  { href: "/recommendations", label: "Recommendations", icon: Wrench, roles: ["ADMIN", "TECHNICIAN"] },
+  { href: "/recommendations?filter=upcoming", label: "Service Updates", icon: CalendarDays, roles: ["ADMIN", "TECHNICIAN"] },
   { href: "/reports", label: "Reports", icon: Files, roles: ["ADMIN", "TECHNICIAN"] },
   { href: "/aircraft-models", label: "Aircraft Models", icon: Database, roles: ["ADMIN"] },
   { href: "/users", label: "Users", icon: UserCog, roles: ["ADMIN"] },
